@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Baixos Stradella</title>
+<meta name="claude:search" content="Consultor interativo de baixos Stradella para acordeão de 80 ou 120 baixos. Escolha o tom e o tipo de acorde ou escala e veja quais botões da mão esquerda apertar, com a ordem numerada e um botão para ouvir. Funciona como um dicionário de acordes e escalas para sanfona.">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#120c0e);--ink:light-dark(#1b1013,#f3ecee);--mut:light-dark(#6b5a60,#b5a4aa);--wine:light-dark(#8a1538,#e0577c);--wineBg:light-dark(#8a1538,#4a0c1f);--bass:light-dark(#0f7a6b,#3cc4ae);--idle:light-dark(#f3eff1,#2a2225);--line:light-dark(#ddd2d6,#3d3236);--chip:light-dark(#f6f1f3,#211a1d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:2px solid var(--wine);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.wrap{max-width:760px;margin:0 auto;padding:0 16px}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--wineBg);color:#fff;padding:22px 0 18px}
+header h1{font:800 34px/1.05 Figtree,sans-serif;margin:0}
+header p{margin:6px 0 0;color:#f4d9e1;font-size:15px}
+</style>
+<header><div class="wrap"><h1>Baixos Stradella</h1><p>Escolha o tom e o acorde: os botões acendem na mão esquerda.</p></div></header>
+
+<style>
+.ctl{padding:16px 0 4px;display:grid;gap:12px}
+.lbl{font-size:13px;color:var(--mut);margin:0 0 6px}
+.row{display:flex;flex-wrap:wrap;gap:6px}
+.chip{min-height:44px;min-width:44px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--chip);font-weight:500;font-size:16px}
+.chip[aria-pressed=true]{background:var(--wine);border-color:var(--wine);color:#fff}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{min-height:44px;padding:0 16px;border:0;background:var(--chip);font-weight:500}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.top{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between}
+</style>
+<section class="wrap ctl">
+  <div class="top">
+    <div class="seg" id="mode"><button data-v="acordes">Acordes</button><button data-v="escalas">Escalas</button></div>
+    <div class="seg" id="size"><button data-v="80">80 baixos</button><button data-v="120">120 baixos</button></div>
+  </div>
+  <div><p class="lbl">Tom</p><div class="row" id="keys"></div></div>
+  <div><p class="lbl" id="typeLbl">Tipo</p><div class="row" id="types"></div></div>
+  <div id="invBox"><p class="lbl">Nota no baixo</p><div class="seg" id="inv"><button data-v="1">Fundamental</button><button data-v="3">3ª</button><button data-v="5">5ª</button></div></div>
+</section>
+
+<style>
+.res{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;padding:12px 0 8px}
+@media(min-width:700px){.res{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:start}}
+.card h2{font:800 40px/1.05 Figtree,sans-serif;margin:0;color:var(--wine)}
+.notes{font-size:20px;font-weight:500;margin:6px 0 0;letter-spacing:.02em}
+.tip{color:var(--mut);margin:10px 0 0;font-size:15px}
+.play{margin-top:14px;min-height:48px;padding:0 20px;border-radius:12px;border:0;background:var(--wine);color:#fff;font-weight:700;font-size:16px}
+.leg{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--mut);margin-top:14px}
+.leg i{display:inline-block;width:12px;height:12px;border-radius:50%;vertical-align:-1px;margin-right:5px}
+svg{width:100%;height:auto;display:block}
+</style>
+<section class="wrap res">
+  <div class="card">
+    <h2 id="name"></h2>
+    <p class="notes" id="notes"></p>
+    <p class="tip" id="tip"></p>
+    <button class="play" id="play">Ouvir</button>
+    <div class="leg"><span><i style="background:var(--bass)"></i>Baixo</span><span><i style="background:var(--wine)"></i>Acorde</span><span><i style="border:1.5px dashed var(--mut)"></i>Botão do Dó (marcado)</span></div>
+    <p class="tip">Para baixo = lado dos sustenidos (C → G → D…). Contrabaixo fica junto ao fole.</p>
+  </div>
+  <svg id="grid" role="img" aria-label="Mapa dos botões Stradella"></svg>
+</section>
+
+<style>
+.how{padding:24px 0 40px;border-top:1px solid var(--line);margin-top:20px}
+.how h3{font:700 20px/1.2 Figtree,sans-serif;margin:0 0 8px}
+.how p{margin:0 0 10px;max-width:68ch}
+</style>
+<section class="wrap how">
+  <h3>O raciocínio: baixo + tríade de cima</h3>
+  <p>Tire a fundamental do acorde e veja que tríade sobra. C7M = C + (E G B) = baixo C + Mi menor. Cm7 = C + (E♭ G B♭) = baixo C + Mi♭ maior. O formato da mão é o mesmo em qualquer tom.</p>
+  <p>Os baixos do Stradella ficam dentro de uma oitava só, por isso a escala "dá a volta" em vez de subir. No 80 baixos não existe a fileira de diminutos; o consultor mostra a melhor aproximação.</p>
+</section>
+
+<script>
+{
+const NM=['Db','Ab','Eb','Bb','F','C','G','D','A','E','B','F#'];
+const SH=['C#','G#','D#','A#','F','C','G','D','A','E','B','F#'];
+const pretty=s=>s.replace('b','♭').replace('#','♯');
+const nm=(f,sharp)=>(sharp?SH:NM)[((f+5)%12+12)%12];
+const pcOf=f=>((7*f)%12+12)%12;
+const KEYS=[['C',0],['Db',-5],['D',2],['Eb',-3],['E',4],['F',-1],['F#',6],['G',1],['Ab',-4],['A',3],['Bb',-2],['B',5]];
+const ROWDEF={cb:[4],f:[0],M:[0,4,7],m:[0,3,7],7:[0,4,10],d:[0,3,9]};
+const CH=[
+{n:'',l:'Maior',t:'M',h:[['M',0]],tip:'Baixo + botão maior.'},
+{n:'m',l:'m',t:'m',h:[['m',0]],tip:'Baixo + botão menor.'},
+{n:'7',l:'7',t:'M',h:[['7',0]],tip:'Baixo + botão de 7ª (geralmente sem a 5ª).'},
+{n:'7M',l:'7M',t:'M',h:[['m',4]],tip:'Tira a fundamental: sobra a tríade menor da 3ª. Some o botão maior junto para o acorde completo.'},
+{n:'6',l:'6',t:'M',h:[['m',3]],tip:'Tríade menor da 6ª sobre o baixo (Am sobre C = C6).'},
+{n:'m7',l:'m7',t:'m',h:[['M',-3]],tip:'Tríade maior da ♭3 sobre o baixo (E♭ sobre C = Cm7).'},
+{n:'m6',l:'m6',t:'m',h:[['m',0],['d',0]],h80:[['m',0]],tip:'Menor + diminuto juntos dão o m6 completo.',tip80:'Sem fileira de diminutos: toque o menor e ponha a 6ª na mão direita.'},
+{n:'m7(♭5)',l:'m7(♭5)',t:'m',f5:'d',h:[['m',-3]],tip:'Tríade menor da ♭3 sobre o baixo (E♭m sobre C).'},
+{n:'°',l:'° (dim)',t:'m',f5:'d',h:[['d',0]],h80:[['m',-3]],tip:'Botão diminuto (tem a ♭3 e a 6ª/♭♭7).',tip80:'Sem fileira de diminutos: aproximação pelo meio-diminuto (menor da ♭3).'},
+{n:'9',l:'9',t:'M',h:[['7',0],['m',1]],tip:'Botão de 7ª + menor da 5ª (Gm sobre C7 = C9).'},
+{n:'m9',l:'m9',t:'m',h:[['m',0],['m',1]],tip:'Menor + menor da 5ª (Cm + Gm = Cm9).'},
+{n:'7M(9)',l:'7M(9)',t:'M',h:[['m',4],['M',1]],tip:'Menor da 3ª + maior da 5ª.'},
+{n:'7M(9) aberto',l:'7M(9) sem 3ª',t:'M',h:[['M',1]],tip:'Maior da 5ª sobre o baixo (G sobre C): som aberto, sem a terça.'},
+{n:'7(♭9)',l:'7(♭9)',t:'M',h:[['7',0],['d',4]],h80:[['7',0]],tip:'Botão de 7ª + diminuto da 3ª.',tip80:'Sem diminutos: toque a 7ª e ponha a ♭9 na mão direita.'}
+];
+const SC=[
+{l:'Maior',s:[0,2,4,5,7,9,11],tip:'Uma caixa de 4 colunas (IV, I, V, II) nas duas fileiras de baixo. Igual em todos os tons.'},
+{l:'Menor natural',s:[0,2,3,5,7,8,10],tip:'Mesmas notas da relativa maior. Aqui fica quase toda na fileira da fundamental.'},
+{l:'Menor harmônica',s:[0,2,3,5,7,8,11],tip:'Natural com a sensível: ela vem do contrabaixo.'},
+{l:'Menor melódica',s:[0,2,3,5,7,9,11],tip:'Subindo: 6ª e 7ª maiores.'},
+{l:'Pentatônica maior',s:[0,2,4,7,9],tip:'Cinco notas: ótima para variar o baixo sem errar.'},
+{l:'Blues',s:[0,3,5,6,7,10],tip:'Pentatônica menor + a ♭5 (blue note), que vem do contrabaixo. Ótima para variações de baixo.'},
+{l:'Cromática',s:[0,1,2,3,4,5,6,7,8,9,10,11],chrom:1,tip:'Zigue-zague entre fundamental e contrabaixo, sem correr pela fileira.'}
+];
+const st={mode:'acordes',size:'80',key:0,ch:3,sc:0,inv:'1'};
+try{Object.assign(st,JSON.parse(localStorage.getItem('strad')||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem('strad',JSON.stringify(st))}catch(e){}};
+const $=id=>document.getElementById(id);
+const R=()=>KEYS[st.key][1];
+const sharp=()=>R()>=1&&R()<=6;
+const has120=()=>st.size==='120';
+
+function norm(o){while(o<-4)o+=12;while(o>7)o-=12;return o}
+function cands(semi){const o=norm((7*semi)%12);return [['f',o],['cb',norm(o-4)]]}
+function scalePos(){
+  const S=SC[st.sc],out=[];let prev=0;
+  const seq=S.s.concat(S.chrom?[12]:[12]);
+  seq.forEach((s,i)=>{
+    const c=cands(s%12);
+    const sc=c.map(([r,o])=>S.chrom?Math.abs(o-prev)+(r==='cb'?.1:0):Math.abs(o)+(r==='cb'?.5:0));
+    const k=sc[0]<=sc[1]?0:1;
+    const pick=s===12?out[0].slice(0,2):c[k];
+    out.push([pick[0],pick[1],i+1]);prev=pick[1];
+  });
+  return out;
+}
+function chordPos(){
+  const C=CH[st.ch];
+  let h=(!has120()&&C.h80)?C.h80:C.h;
+  let b=['f',0];
+  if(st.inv==='3')b=C.t==='M'?['cb',0]:['f',-3];
+  if(st.inv==='5')b=C.f5==='d'?['cb',2]:['f',1];
+  return [b,...h];
+}
+function pcs(r,o){return ROWDEF[r].map(x=>(pcOf(R()+o)+x)%12)}
+function pcName(p){for(let f=-5;f<=6;f++)if(pcOf(f)===p)return nm(f,sharp())}
+
+const rows=()=>has120()?['cb','f','M','m','7','d']:['cb','f','M','m','7'];
+const RL={cb:'Contra',f:'Fund.',M:'Maior',m:'Menor',7:'7ª',d:'Dim'};
+function lab(r,o){const f=R()+o,n=pretty(nm(f,sharp()));
+  if(r==='cb')return pretty(nm(f+4,sharp()));
+  if(r==='f'||r==='M')return n;if(r==='m')return n+'m';if(r==='7')return n+'7';return n+'°';}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';')}
+
+function draw(hl){
+  const rs=rows(),W=56,X0=46,Y0=46,H=44;
+  const w=X0+rs.length*W+10,ht=Y0+12*H+4;
+  const svg=$('grid');svg.setAttribute('viewBox',`0 0 ${w} ${ht}`);
+  const map={};hl.forEach(a=>{const k=a[0]+a[1];(map[k]=map[k]||[]).push(a[2])});
+  let s='';
+  rs.forEach((r,j)=>s+=`<text x="${X0+j*W+W/2}" y="22" text-anchor="middle" font-size="12" fill="var(--mut)" font-family="Figtree">${RL[r]}</text>`);
+  for(let i=0;i<12;i++){
+    const o=i-4,y=Y0+i*H+H/2;
+    if(o===0)s+=`<rect x="${X0-4}" y="${y-H/2+2}" width="${rs.length*W+8}" height="${H-4}" rx="10" fill="var(--idle)"/>`;
+    rs.forEach((r,j)=>{
+      const cx=X0+j*W+W/2,k=r+o,on=map[k],bass=r==='cb'||r==='f';
+      const fill=on?(bass?'var(--bass)':'var(--wine)'):'var(--bg)';
+      s+=`<circle cx="${cx}" cy="${y}" r="18" fill="${fill}" stroke="${on?fill:'var(--line)'}" stroke-width="1.2"/>`;
+      if(r==='f'&&pcOf(R()+o)===0)s+=`<circle cx="${cx}" cy="${y}" r="22" fill="none" stroke="var(--mut)" stroke-dasharray="3 3"/>`;
+      const L=lab(r,o);
+      s+=`<text x="${cx}" y="${y}" text-anchor="middle" dominant-baseline="central" font-size="${L.length>3?11:13}" font-weight="${on?700:500}" fill="${on?'#fff':'var(--ink)'}" font-family="Figtree">${esc(L)}</text>`;
+      if(on&&on[0])s+=`<text x="${cx+20}" y="${y-16}" text-anchor="middle" font-size="12" font-weight="800" fill="var(--ink)" font-family="Figtree">${on.join('·')}</text>`;
+    });
+    if(o===0)s+=`<text x="6" y="${y}" dominant-baseline="central" font-size="12" fill="var(--mut)" font-family="Figtree">tom</text>`;
+  }
+  svg.innerHTML=s;
+}
+
+let cur=[];
+function render(){
+  $('invBox').style.display=st.mode==='acordes'?'':'none';
+  $('typeLbl').textContent=st.mode==='acordes'?'Acorde':'Escala';
+  [...$('mode').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===st.mode));
+  [...$('size').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===st.size));
+  [...$('inv').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===st.inv));
+  $('keys').innerHTML=KEYS.map((k,i)=>`<button class="chip" data-i="${i}" aria-pressed="${i===st.key}">${pretty(k[0])}</button>`).join('');
+  const list=st.mode==='acordes'?CH.map(c=>c.l):SC.map(c=>c.l);
+  const sel=st.mode==='acordes'?st.ch:st.sc;
+  $('types').innerHTML=list.map((l,i)=>`<button class="chip" data-i="${i}" aria-pressed="${i===sel}">${esc(l)}</button>`).join('');
+  const root=pretty(nm(R(),sharp()));
+  if(st.mode==='acordes'){
+    const C=CH[st.ch];cur=chordPos();
+    const bassPc=pcs(cur[0][0],cur[0][1])[0];
+    const set=[bassPc];cur.slice(1).forEach(([r,o])=>pcs(r,o).forEach(p=>{if(!set.includes(p))set.push(p)}));
+    let name=root+C.n;if(st.inv!=='1')name+='/'+pretty(pcName(bassPc));
+    $('name').textContent=name;
+    $('notes').textContent=set.map(p=>pretty(pcName(p))).join('  ');
+    $('tip').textContent=(!has120()&&C.tip80)?C.tip80:C.tip;
+    draw(cur.map(a=>[a[0],a[1]]));
+  }else{
+    const S=SC[st.sc];cur=scalePos();
+    $('name').textContent=root+' '+S.l.toLowerCase();
+    $('notes').textContent=cur.slice(0,-1).map(([r,o])=>pretty(pcName(pcs(r,o)[0]))).join('  ');
+    $('tip').textContent=S.tip+' Os números mostram a ordem.';
+    draw(cur);
+  }
+  save();
+}
+
+let ac;
+function tone(freq,t,dur,g=.18){
+  const o=ac.createOscillator(),o2=ac.createOscillator(),f=ac.createBiquadFilter(),v=ac.createGain();
+  o.type='sawtooth';o2.type='sawtooth';o.frequency.value=freq;o2.frequency.value=freq*1.004;
+  f.type='lowpass';f.frequency.value=1600;
+  v.gain.setValueAtTime(0,t);v.gain.linearRampToValueAtTime(g,t+.03);v.gain.setValueAtTime(g,t+dur-.08);v.gain.linearRampToValueAtTime(0,t+dur);
+  o.connect(f);o2.connect(f);f.connect(v);v.connect(ac.destination);o.start(t);o2.start(t);o.stop(t+dur+.05);o2.stop(t+dur+.05);
+}
+const bassF=p=>65.41*2**(p/12), chF=p=>196*2**(((p-7+12)%12)/12);
+function play(){
+  try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume();}catch(e){return}
+  const t=ac.currentTime+.05;
+  if(st.mode==='acordes'){
+    const b=pcs(cur[0][0],cur[0][1])[0];
+    const ch=[];cur.slice(1).forEach(([r,o])=>pcs(r,o).forEach(p=>{if(!ch.includes(p))ch.push(p)}));
+    tone(bassF(b),t,.45,.22);ch.forEach(p=>tone(chF(p),t+.5,.35,.1));ch.forEach(p=>tone(chF(p),t+.9,.35,.1));
+    tone(bassF(b),t+1.4,1.1,.2);ch.forEach(p=>tone(chF(p),t+1.4,1.1,.09));
+  }else{
+    cur.forEach(([r,o],i)=>tone(bassF(pcs(r,o)[0]),t+i*.38,.34,.22));
+  }
+}
+
+$('keys').onclick=e=>{const b=e.target.closest('button');if(b){st.key=+b.dataset.i;render()}};
+$('types').onclick=e=>{const b=e.target.closest('button');if(b){st.mode==='acordes'?st.ch=+b.dataset.i:st.sc=+b.dataset.i;render()}};
+$('mode').onclick=e=>{const b=e.target.closest('button');if(b){st.mode=b.dataset.v;location.hash=st.mode;render()}};
+$('size').onclick=e=>{const b=e.target.closest('button');if(b){st.size=b.dataset.v;render()}};
+$('inv').onclick=e=>{const b=e.target.closest('button');if(b){st.inv=b.dataset.v;render()}};
+$('play').onclick=play;
+const fromHash=()=>{const h=location.hash.slice(1);if(h==='acordes'||h==='escalas')st.mode=h};
+window.addEventListener('hashchange',()=>{fromHash();render()});
+fromHash();render();
+}
+</script>
+</body>
+</html>
