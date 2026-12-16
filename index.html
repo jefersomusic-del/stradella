@@ -4,80 +4,112 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Baixos Stradella</title>
-<meta name="claude:search" content="Consultor interativo de baixos Stradella para acordeão de 80 ou 120 baixos. Escolha o tom e o tipo de acorde ou escala e veja quais botões da mão esquerda apertar, com a ordem numerada e um botão para ouvir. Funciona como um dicionário de acordes e escalas para sanfona.">
-<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;700;800&display=swap" rel="stylesheet">
+<meta name="claude:search" content="Consultor interativo de baixos Stradella para acordeão de 80 ou 120 baixos. Escolha o tom e o acorde ou a escala e veja num painel escuro quais botões da mão esquerda apertar, com ordem numerada, botão para ouvir e dicas de estudo. Funciona como um dicionário de acordes e escalas para sanfona.">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#120c0e);--ink:light-dark(#1b1013,#f3ecee);--mut:light-dark(#6b5a60,#b5a4aa);--wine:light-dark(#8a1538,#e0577c);--wineBg:light-dark(#8a1538,#4a0c1f);--bass:light-dark(#0f7a6b,#3cc4ae);--idle:light-dark(#f3eff1,#2a2225);--line:light-dark(#ddd2d6,#3d3236);--chip:light-dark(#f6f1f3,#211a1d)}
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e0e10);--ink:light-dark(#141416,#eeeef0);--mut:light-dark(#6c6c74,#9a9aa3);--line:light-dark(#e4e4e8,#26262b);--soft:light-dark(#f3f3f5,#18181b);--acc:light-dark(#b5174a,#f0457c);--teal:light-dark(#0d8a78,#34c2ab)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;letter-spacing:-.02em}
 button{font:inherit;color:inherit;cursor:pointer}
-button:focus-visible{outline:2px solid var(--wine);outline-offset:2px}
+button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-.wrap{max-width:760px;margin:0 auto;padding:0 16px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 18px}
 </style>
 </head>
 <body>
 <style>
-header{background:var(--wineBg);color:#fff;padding:22px 0 18px}
-header h1{font:800 34px/1.05 Figtree,sans-serif;margin:0}
-header p{margin:6px 0 0;color:#f4d9e1;font-size:15px}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:18px 18px 10px}
+.bar h1{font-size:34px;line-height:1.05;margin:0}
+.bar h1 span{color:var(--acc)}
+.seg{display:inline-flex;background:var(--soft);border-radius:999px;padding:4px}
+.seg button{min-height:40px;padding:0 16px;border:0;border-radius:999px;background:none;font-weight:500;color:var(--mut)}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 </style>
-<header><div class="wrap"><h1>Baixos Stradella</h1><p>Escolha o tom e o acorde: os botões acendem na mão esquerda.</p></div></header>
+<header class="wrap bar"><h1>Baixos <span>Stradella</span></h1><div class="seg" id="mode"><button data-v="acordes">Acordes</button><button data-v="escalas">Escalas</button></div></header>
 
 <style>
-.ctl{padding:16px 0 4px;display:grid;gap:12px}
+.main{display:grid;gap:18px;grid-template-columns:minmax(0,1fr);grid-template-areas:"ctl" "pan" "res";padding-bottom:24px}
+@media(min-width:900px){.main{grid-template-columns:minmax(0,1fr) minmax(0,430px);grid-template-areas:"ctl pan" "res pan";align-items:start}.panel{position:sticky;top:16px}}
+.ctl{grid-area:ctl;display:grid;gap:14px}
 .lbl{font-size:13px;color:var(--mut);margin:0 0 6px}
+.keys{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
 .row{display:flex;flex-wrap:wrap;gap:6px}
-.chip{min-height:44px;min-width:44px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--chip);font-weight:500;font-size:16px}
-.chip[aria-pressed=true]{background:var(--wine);border-color:var(--wine);color:#fff}
-.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
-.seg button{min-height:44px;padding:0 16px;border:0;background:var(--chip);font-weight:500}
-.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
-.top{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between}
+.chip{min-height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:var(--bg);font-weight:500;font-size:15px}
+.keys .chip{padding:0;font-family:"Space Grotesk",sans-serif;font-size:17px}
+.chip[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+.opts{display:flex;flex-wrap:wrap;gap:14px 20px}
 </style>
-<section class="wrap ctl">
-  <div class="top">
-    <div class="seg" id="mode"><button data-v="acordes">Acordes</button><button data-v="escalas">Escalas</button></div>
-    <div class="seg" id="size"><button data-v="80">80 baixos</button><button data-v="120">120 baixos</button></div>
-  </div>
-  <div><p class="lbl">Tom</p><div class="row" id="keys"></div></div>
+<main class="wrap main">
+<section class="ctl">
+  <div><p class="lbl">Tom</p><div class="keys" id="keys"></div></div>
   <div><p class="lbl" id="typeLbl">Tipo</p><div class="row" id="types"></div></div>
-  <div id="invBox"><p class="lbl">Nota no baixo</p><div class="seg" id="inv"><button data-v="1">Fundamental</button><button data-v="3">3ª</button><button data-v="5">5ª</button></div></div>
+  <div class="opts">
+    <div id="invBox"><p class="lbl">Nota no baixo</p><div class="seg" id="inv"><button data-v="1">Fund.</button><button data-v="3">3ª</button><button data-v="5">5ª</button></div></div>
+    <div><p class="lbl">Acordeão</p><div class="seg" id="size"><button data-v="80">80</button><button data-v="120">120</button></div></div>
+  </div>
 </section>
 
 <style>
-.res{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;padding:12px 0 8px}
-@media(min-width:700px){.res{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:start}}
-.card h2{font:800 40px/1.05 Figtree,sans-serif;margin:0;color:var(--wine)}
-.notes{font-size:20px;font-weight:500;margin:6px 0 0;letter-spacing:.02em}
-.tip{color:var(--mut);margin:10px 0 0;font-size:15px}
-.play{margin-top:14px;min-height:48px;padding:0 20px;border-radius:12px;border:0;background:var(--wine);color:#fff;font-weight:700;font-size:16px}
-.leg{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--mut);margin-top:14px}
-.leg i{display:inline-block;width:12px;height:12px;border-radius:50%;vertical-align:-1px;margin-right:5px}
-svg{width:100%;height:auto;display:block}
+.panel{grid-area:pan;background:#141418;border-radius:22px;padding:16px 14px 14px;color:#e8e6e1;
+--btn:#25252b;--btnLine:#34343c;--btnInk:#d8d5cf;--pMut:#8c8a93;--pInk:#ffffff;--band:#1d1d23;--lb:#21a88f;--lc:#d6386b}
+.panel svg{width:100%;height:auto;display:block}
+.leg{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:#a9a7b0;margin:10px 4px 0}
+.leg i{display:inline-block;width:11px;height:11px;border-radius:50%;vertical-align:-1px;margin-right:6px}
 </style>
-<section class="wrap res">
-  <div class="card">
-    <h2 id="name"></h2>
+<section class="panel" aria-label="Painel da mão esquerda">
+  <svg id="grid" role="img" aria-label="Mapa dos botões Stradella"></svg>
+  <div class="leg"><span><i style="background:#21a88f"></i>Baixo</span><span><i style="background:#d6386b"></i>Acorde</span><span><i style="border:1.5px dashed #8c8a93"></i>Dó (marcado)</span><span>Para baixo = sustenidos</span></div>
+</section>
+
+<style>
+.res{grid-area:res;display:grid;gap:16px}
+.name{font:700 46px/1.02 "Space Grotesk",sans-serif;margin:0;color:var(--acc)}
+.notes{font:500 20px/1.3 "Space Grotesk",sans-serif;margin:8px 0 0;word-spacing:.3em}
+.tip{color:var(--mut);margin:10px 0 0;font-size:15px;max-width:60ch}
+.play{margin-top:14px;min-height:46px;padding:0 22px;border-radius:999px;border:0;background:var(--ink);color:var(--bg);font-weight:700}
+.study{background:var(--soft);border-radius:18px;padding:16px 18px}
+.study h2{font-size:18px;margin:0 0 8px}
+.study ol{margin:0;padding-left:20px;display:grid;gap:6px;font-size:15px}
+</style>
+<section class="res">
+  <div>
+    <h2 class="name" id="name"></h2>
     <p class="notes" id="notes"></p>
     <p class="tip" id="tip"></p>
-    <button class="play" id="play">Ouvir</button>
-    <div class="leg"><span><i style="background:var(--bass)"></i>Baixo</span><span><i style="background:var(--wine)"></i>Acorde</span><span><i style="border:1.5px dashed var(--mut)"></i>Botão do Dó (marcado)</span></div>
-    <p class="tip">Para baixo = lado dos sustenidos (C → G → D…). Contrabaixo fica junto ao fole.</p>
+    <button class="play" id="play">▶ Ouvir</button>
   </div>
-  <svg id="grid" role="img" aria-label="Mapa dos botões Stradella"></svg>
+  <div class="study"><h2>Como estudar</h2><ol id="study"></ol></div>
 </section>
+</main>
 
 <style>
-.how{padding:24px 0 40px;border-top:1px solid var(--line);margin-top:20px}
-.how h3{font:700 20px/1.2 Figtree,sans-serif;margin:0 0 8px}
-.how p{margin:0 0 10px;max-width:68ch}
+.rot{border-top:1px solid var(--line);padding:26px 18px 44px;display:grid;gap:22px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){.rot{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.rot h2{font-size:22px;margin:0 0 10px}
+.rot p{margin:0 0 10px;max-width:62ch}
+.steps{display:grid;gap:8px}
+.step{display:grid;grid-template-columns:64px minmax(0,1fr);gap:12px;align-items:center}
+.step b{font:700 15px "Space Grotesk",sans-serif;color:var(--acc)}
+.step div{background:var(--soft);border-radius:10px;padding:8px 12px;font-size:15px}
 </style>
-<section class="wrap how">
-  <h3>O raciocínio: baixo + tríade de cima</h3>
-  <p>Tire a fundamental do acorde e veja que tríade sobra. C7M = C + (E G B) = baixo C + Mi menor. Cm7 = C + (E♭ G B♭) = baixo C + Mi♭ maior. O formato da mão é o mesmo em qualquer tom.</p>
-  <p>Os baixos do Stradella ficam dentro de uma oitava só, por isso a escala "dá a volta" em vez de subir. No 80 baixos não existe a fileira de diminutos; o consultor mostra a melhor aproximação.</p>
+<section class="wrap rot">
+  <div>
+    <h2>Rotina de 15 minutos</h2>
+    <div class="steps">
+      <div class="step"><b>3 min</b><div>Escala maior do tom da semana, com metrônomo, sem olhar.</div></div>
+      <div class="step"><b>5 min</b><div>Um formato de acorde novo (7M, 6, m7…) no tom da semana.</div></div>
+      <div class="step"><b>5 min</b><div>Aplicar num hino: trocar um acorde simples pelo novo formato.</div></div>
+      <div class="step"><b>2 min</b><div>Uma passagem de baixo (escala ou cromática) entre dois acordes.</div></div>
+    </div>
+    <p class="tip">A cada semana, um tom novo pelo ciclo de quintas: C, G, D, F, B♭…</p>
+  </div>
+  <div>
+    <h2>O raciocínio: baixo + tríade de cima</h2>
+    <p>Tire a fundamental do acorde e veja que tríade sobra. C7M = C + (E G B) = baixo C + Mi menor. Cm7 = C + (E♭ G B♭) = baixo C + Mi♭ maior. O formato da mão é o mesmo em qualquer tom.</p>
+    <p>Os baixos do Stradella ficam dentro de uma oitava só, por isso a escala "dá a volta" em vez de subir. No 80 baixos não existe a fileira de diminutos: o consultor mostra a melhor aproximação.</p>
+  </div>
 </section>
 
 <script>
@@ -113,6 +145,32 @@ const SC=[
 {l:'Pentatônica maior',s:[0,2,4,7,9],tip:'Cinco notas: ótima para variar o baixo sem errar.'},
 {l:'Blues',s:[0,3,5,6,7,10],tip:'Pentatônica menor + a ♭5 (blue note), que vem do contrabaixo. Ótima para variações de baixo.'},
 {l:'Cromática',s:[0,1,2,3,4,5,6,7,8,9,10,11],chrom:1,tip:'Zigue-zague entre fundamental e contrabaixo, sem correr pela fileira.'}
+];
+
+const STC=[
+['Ritmo de marcha: baixo e acorde, alternando fundamental e 5ª (em Dó: C, G).','Troque a 5ª pelo contrabaixo (E) para variar sem sair do acorde.','Percorra o ciclo C → G → D → A sem olhar: a mão desce uma casa por acorde.'],
+['Mesmo ritmo do maior: o botão menor fica uma fileira para fora.','Pratique as relativas: C → Am, G → Em (a mão anda 3 casas).','Alterne maior e menor do mesmo tom para gravar a distância de uma fileira.'],
+['Encadeie V7 → I: G7 → C, D7 → G (a mão sobe uma casa).','Faça o baixo caminhar antes de resolver: G – B (contrabaixo) – D – G7 → C.','O botão costuma vir sem a 5ª: quem dá o peso é o baixo.'],
+['Formato: baixo + menor 4 casas para os sustenidos. Decore o desenho, não as notas.','Toque C → C7M → C6 → C7M e ouça a cor de cada um.','Use em finais de hino: C7M antes do C final.'],
+['Formato: baixo + menor 3 casas para os sustenidos (a relativa).','Movimento de pad: C → C6 → C7M → C6, sem mexer o baixo.','Bom para finais suaves e acompanhamento de corredor.'],
+['Formato: baixo + maior 3 casas para os bemóis.','II–V–I: Dm7 → G7 → C7M. Repita em G e em F.','Depois faça o II–V–I com o baixo na 3ª nos acordes maiores.'],
+['No 120: menor + diminuto. No 80: menor, com a 6ª na mão direita.','Aparece em cadências menores: Fm6 → C (tom maior, cor de hino antigo).'],
+['Formato: baixo + menor 3 casas para os bemóis.','II–V–i menor: Bm7(♭5) → E7 → Am.'],
+['No 120, é a última fileira. No 80, use o meio-diminuto ou só o baixo.','Uso típico, de passagem: C → C♯° → Dm.'],
+['Botão de 7ª + menor uma casa para os sustenidos: dois dedos de acorde.','Troque o C7 por C9 em finais de música popular e gospel.'],
+['Menor + menor uma casa para os sustenidos.','Teste Am9 → Dm9: cor de MPB.'],
+['Menor 4 casas + maior 1 casa: três botões de acorde, então vá devagar.','Se pesar no som, tire o botão maior: fica só C7M.'],
+['Baixo + maior uma casa para os sustenidos (G sobre C).','Som aberto: bom para introduções e pads de louvor.'],
+['No 120: 7ª + diminuto da 3ª. No 80: 7ª, com a ♭9 na mão direita.','Use no V antes de resolver em menor: E7(♭9) → Am.']
+];
+const STS=[
+['Metrônomo a 60, uma nota por tempo, subindo e descendo a caixa.','Dedos: 4 na fundamental, 3 no contrabaixo, sem olhar para a mão.','Mude de tom pelo ciclo: em G a caixa só desce uma casa.','Aplique: ligue dois acordes com notas da escala no baixo (C – D – E → F).'],
+['Pense na relativa maior: as mesmas notas.','Treine em Am, Em e Dm, os tons menores mais comuns nos hinos.'],
+['A sensível vem do contrabaixo: é o salto que dá a cor.','Use no V–i: E – G♯ – A.'],
+['Suba melódica e desça natural, como se toca na prática.','Bom exercício para alternar fileiras.'],
+['Cinco notas sem semitom: nenhuma soa errada sobre o acorde maior.','Improvise variações de baixo em ritmo de baião usando só ela.'],
+['Pentatônica menor + a ♭5, que vem do contrabaixo.','Use como passagem no baixo: C – E♭ – E – G (em Dó).'],
+['Comece com trechos de 3 notas: C – C♯ – D.','Desça também, invertendo o zigue-zague.','Aplique entre acordes vizinhos: C – C♯ – Dm.']
 ];
 const st={mode:'acordes',size:'80',key:0,ch:3,sc:0,inv:'1'};
 try{Object.assign(st,JSON.parse(localStorage.getItem('strad')||'{}'))}catch(e){}
@@ -160,20 +218,20 @@ function draw(hl){
   const svg=$('grid');svg.setAttribute('viewBox',`0 0 ${w} ${ht}`);
   const map={};hl.forEach(a=>{const k=a[0]+a[1];(map[k]=map[k]||[]).push(a[2])});
   let s='';
-  rs.forEach((r,j)=>s+=`<text x="${X0+j*W+W/2}" y="22" text-anchor="middle" font-size="12" fill="var(--mut)" font-family="Figtree">${RL[r]}</text>`);
+  rs.forEach((r,j)=>s+=`<text x="${X0+j*W+W/2}" y="22" text-anchor="middle" font-size="12" fill="var(--pMut)" font-family="Inter">${RL[r]}</text>`);
   for(let i=0;i<12;i++){
     const o=i-4,y=Y0+i*H+H/2;
-    if(o===0)s+=`<rect x="${X0-4}" y="${y-H/2+2}" width="${rs.length*W+8}" height="${H-4}" rx="10" fill="var(--idle)"/>`;
+    if(o===0)s+=`<rect x="${X0-4}" y="${y-H/2+2}" width="${rs.length*W+8}" height="${H-4}" rx="10" fill="var(--band)"/>`;
     rs.forEach((r,j)=>{
       const cx=X0+j*W+W/2,k=r+o,on=map[k],bass=r==='cb'||r==='f';
-      const fill=on?(bass?'var(--bass)':'var(--wine)'):'var(--bg)';
-      s+=`<circle cx="${cx}" cy="${y}" r="18" fill="${fill}" stroke="${on?fill:'var(--line)'}" stroke-width="1.2"/>`;
-      if(r==='f'&&pcOf(R()+o)===0)s+=`<circle cx="${cx}" cy="${y}" r="22" fill="none" stroke="var(--mut)" stroke-dasharray="3 3"/>`;
+      const fill=on?(bass?'var(--lb)':'var(--lc)'):'var(--btn)';
+      s+=`<circle cx="${cx}" cy="${y}" r="18" fill="${fill}" stroke="${on?fill:'var(--btnLine)'}" stroke-width="1.2"/>`;
+      if(r==='f'&&pcOf(R()+o)===0)s+=`<circle cx="${cx}" cy="${y}" r="22" fill="none" stroke="var(--pMut)" stroke-dasharray="3 3"/>`;
       const L=lab(r,o);
-      s+=`<text x="${cx}" y="${y}" text-anchor="middle" dominant-baseline="central" font-size="${L.length>3?11:13}" font-weight="${on?700:500}" fill="${on?'#fff':'var(--ink)'}" font-family="Figtree">${esc(L)}</text>`;
-      if(on&&on[0])s+=`<text x="${cx+20}" y="${y-16}" text-anchor="middle" font-size="12" font-weight="800" fill="var(--ink)" font-family="Figtree">${on.join('·')}</text>`;
+      s+=`<text x="${cx}" y="${y}" text-anchor="middle" dominant-baseline="central" font-size="${L.length>3?11:13}" font-weight="${on?700:500}" fill="${on?'#fff':'var(--btnInk)'}" font-family="Inter">${esc(L)}</text>`;
+      if(on&&on[0])s+=`<text x="${cx+20}" y="${y-16}" text-anchor="middle" font-size="12" font-weight="800" fill="var(--pInk)" font-family="Inter">${on.join('·')}</text>`;
     });
-    if(o===0)s+=`<text x="6" y="${y}" dominant-baseline="central" font-size="12" fill="var(--mut)" font-family="Figtree">tom</text>`;
+    if(o===0)s+=`<text x="6" y="${y}" dominant-baseline="central" font-size="12" fill="var(--pMut)" font-family="Inter">tom</text>`;
   }
   svg.innerHTML=s;
 }
@@ -199,12 +257,14 @@ function render(){
     $('notes').textContent=set.map(p=>pretty(pcName(p))).join('  ');
     $('tip').textContent=(!has120()&&C.tip80)?C.tip80:C.tip;
     draw(cur.map(a=>[a[0],a[1]]));
+    $('study').innerHTML=STC[st.ch].map(t=>`<li>${esc(t)}</li>`).join('');
   }else{
     const S=SC[st.sc];cur=scalePos();
     $('name').textContent=root+' '+S.l.toLowerCase();
     $('notes').textContent=cur.slice(0,-1).map(([r,o])=>pretty(pcName(pcs(r,o)[0]))).join('  ');
     $('tip').textContent=S.tip+' Os números mostram a ordem.';
     draw(cur);
+    $('study').innerHTML=STS[st.sc].map(t=>`<li>${esc(t)}</li>`).join('');
   }
   save();
 }
