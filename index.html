@@ -76,7 +76,9 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
     <div><p class="lbl">Tema</p><div class="row" id="songs"></div></div>
     <p class="tinfo" id="tinfo"></p>
     <div class="opts">
-      <div><p class="lbl">Nível da mão esquerda</p><div class="seg" id="lvl"><button data-v="0">Essencial</button><button data-v="1">Sétimas</button><button data-v="2">Cores</button></div></div>
+      <div><p class="lbl">Harmonia</p><div class="seg" id="harm"><button data-v="0">Original</button><button data-v="1">Jazz</button></div></div>
+      <div><p class="lbl">Voicing</p><div class="seg" id="lvl"><button data-v="1">Simples</button><button data-v="2">Rico</button></div></div>
+      <div><p class="lbl">Baixo</p><div class="seg" id="bmode"><button data-v="0">Fundamental</button><button data-v="1">Alternado</button><button data-v="2">Caminhante</button></div></div>
       <div><p class="lbl">Trecho</p><div class="seg" id="secs"></div></div>
     </div>
     <div><p class="lbl">Andamento (bpm)</p><div class="brow"><button class="rb" id="bminus" aria-label="Diminuir 5 bpm">−5</button><input type="range" id="bpm" min="30" max="240" step="1"><button class="rb" id="bplus" aria-label="Aumentar 5 bpm">+5</button><b id="bpmv"></b></div></div>
@@ -164,7 +166,7 @@ const CH=[
 {n:'7M',l:'7M',t:'M',h:[['m',4]],tip:'Tira a fundamental: sobra a tríade menor da 3ª. Some o botão maior junto para o acorde completo.'},
 {n:'6',l:'6',t:'M',h:[['m',3]],tip:'Tríade menor da 6ª sobre o baixo (Am sobre C = C6).'},
 {n:'m7',l:'m7',t:'m',h:[['M',-3]],tip:'Tríade maior da ♭3 sobre o baixo (E♭ sobre C = Cm7).'},
-{n:'m6',l:'m6',t:'m',h:[['m',0],['d',0]],h80:[['m',0]],tip:'Menor + diminuto juntos dão o m6 completo.',tip80:'Sem fileira de diminutos: toque o menor e ponha a 6ª na mão direita.'},
+{n:'m6',l:'m6',t:'m',h:[['m',0],['d',0]],h80:[['7',-1]],tip:'Menor + diminuto juntos dão o m6 completo.',tip80:'Truque clássico do acordeão: baixo + botão de 7ª uma quarta acima (D7 sobre A = Am6).'},
 {n:'m7(♭5)',l:'m7(♭5)',t:'m',f5:'d',h:[['m',-3]],tip:'Tríade menor da ♭3 sobre o baixo (E♭m sobre C).'},
 {n:'°',l:'° (dim)',t:'m',f5:'d',h:[['d',0]],h80:[['m',-3]],tip:'Botão diminuto (tem a ♭3 e a 6ª/♭♭7).',tip80:'Sem fileira de diminutos: aproximação pelo meio-diminuto (menor da ♭3).'},
 {n:'9',l:'9',t:'M',h:[['7',0],['m',1]],tip:'Botão de 7ª + menor da 5ª (Gm sobre C7 = C9).'},
@@ -222,7 +224,7 @@ const STS=[
 ['Pentatônica menor + a ♭5, que vem do contrabaixo.','Use como passagem no baixo: C – E♭ – E – G (em Dó).'],
 ['Comece com trechos de 3 notas: C – C♯ – D.','Desça também, invertendo o zigue-zague.','Aplique entre acordes vizinhos: C – C♯ – Dm.']
 ];
-const st={mode:'acordes',size:'80',key:0,ch:3,sc:0,inv:'1',song:0,lvl:0,sec:-1,tbpm:0};
+const st={mode:'acordes',size:'80',key:0,ch:3,sc:0,inv:'1',song:0,lvl:2,sec:-1,tbpm:0,harm:1,bmode:2};
 try{Object.assign(st,JSON.parse(localStorage.getItem('strad')||'{}'))}catch(e){}
 const save=()=>{try{localStorage.setItem('strad',JSON.stringify(st))}catch(e){}};
 const $=id=>document.getElementById(id);
@@ -360,48 +362,76 @@ async function play(){
 }
 
 
+
 const SONGS=[
-{t:'Summertime',k:'Lá menor',sty:'balada',bpm0:50,bpm1:80,tip:'Tema para firmar o menor e o V7 → i. Repare que E7 → Am é a mão subindo uma casa e voltando uma fileira.',
- secs:[['A','Am6|E7|Am6|Am6|Dm7|Dm7|Bm7b5:2 E7:2|E7'],['A2','Am6|E7|Am6|Am6|C|Bm7b5:2 E7:2|Am6|Bm7b5:2 E7:2']]},
-{t:'Fly Me to the Moon',k:'Dó maior',sty:'swing',bpm0:60,bpm1:120,tip:'Ciclo de quintas puro: a cada acorde a mão desce uma casa (Am → Dm → G → C → F). Toque olhando para frente, não para a mão.',
- secs:[['A','Am7|Dm7|G7|C7M:2 C7:2|F7M|Bm7b5|E7|Am7:2 A7:2'],['B','Dm7|G7|C7M|A7|Dm7|G7|C7M|Bm7b5:2 E7:2'],['A','Am7|Dm7|G7|C7M:2 C7:2|F7M|Bm7b5|E7|Am7:2 A7:2'],['C','Dm7|G7|Em7:2 A7:2|Dm7|G7|C7M|Bm7b5:2 E7:2|']]},
-{t:'Autumn Leaves',k:'Sol menor',sty:'swing',bpm0:60,bpm1:130,tip:'ii–V–I maior (Cm7 F7 B♭7M) e menor (Am7(♭5) D7 Gm). O m7(♭5) é o formato "menor 3 casas para os bemóis".',
- secs:[['A','Cm7|F7|Bb7M|Eb7M|Am7b5|D7|Gm6|Gm6'],['A','Cm7|F7|Bb7M|Eb7M|Am7b5|D7|Gm6|Gm6'],['B','Am7b5|D7b9|Gm6|Gm6|Cm7|F7|Bb7M|Eb7M'],['C','Am7b5|D7b9|Gm7:2 C7:2|Fm7:2 Bb7:2|Eb7M|Am7b5:2 D7:2|Gm6|Gm6']]},
-{t:'Blues em Fá (jazz blues)',k:'Fá maior',sty:'swing',bpm0:60,bpm1:130,tip:'Quase tudo é botão de 7ª. É o melhor tema para treinar o baixo alternado e, depois, passagens cromáticas entre os acordes.',
- secs:[['Blues','F7|Bb7|F7|Cm7:2 F7:2|Bb7|Bdim|F7|D7|Gm7|C7|F7:2 D7:2|Gm7:2 C7:2']]},
-{t:'Blue Bossa',k:'Dó menor',sty:'bossa',bpm0:60,bpm1:140,tip:'ii–V menor com levada de bossa: baixo no 1 e no 3, acorde no contratempo. A modulação para D♭ é a mão andando 5 casas para os bemóis.',
- secs:[['A','Cm7|Cm7|Fm7|Fm7|Dm7b5|G7b9|Cm7|Cm7'],['B','Ebm7|Ab7|Db7M|Db7M|Dm7b5|G7b9|Cm7|Dm7b5:2 G7:2']]},
-{t:'Garota de Ipanema',k:'Fá maior',sty:'bossa',bpm0:60,bpm1:130,tip:'O G7 com a 4ª aumentada e o G♭7 de passagem são o tempero. Na ponte, a mão viaja: G♭ → B → F♯m → D → Gm → E♭.',
- secs:[['A','F7M|F7M|G7|G7|Gm7|Gb7|F7M|Gb7'],['A','F7M|F7M|G7|G7|Gm7|Gb7|F7M|F7M'],['Ponte','Gb7M|Gb7M|B7|B7|F#m7|F#m7|D7|D7|Gm7|Gm7|Eb7|Eb7|Am7|D7b9|Gm7|C7b9'],['A','F7M|F7M|G7|G7|Gm7|Gb7|F7M|Gb7']]},
-{t:'Misty',k:'Mi♭ maior',sty:'balada',bpm0:45,bpm1:70,tip:'Balada cheia de ii–V curtos. Bom para ouvir a diferença entre os níveis: com 7M e m7 a mão esquerda já soa jazz.',
- secs:[['A','Eb7M|Bbm7:2 Eb7:2|Ab7M|Abm7:2 Db7:2|Eb7M:2 Cm7:2|Fm7:2 Bb7:2|Gm7:2 C7:2|Fm7:2 Bb7:2'],['A','Eb7M|Bbm7:2 Eb7:2|Ab7M|Abm7:2 Db7:2|Eb7M:2 Cm7:2|Fm7:2 Bb7:2|Eb6|Eb6'],['Ponte','Bbm7|Eb7|Ab7M|Ab7M|Am7|D7|Gm7:2 C7:2|Fm7:2 Bb7:2'],['A','Eb7M|Bbm7:2 Eb7:2|Ab7M|Abm7:2 Db7:2|Eb7M:2 Cm7:2|Fm7:2 Bb7:2|Eb6|Eb6']]},
-{t:'Take the A Train',k:'Dó maior',sty:'swing',bpm0:70,bpm1:160,tip:'O D7 com ♯11 no compasso 3 é a assinatura do tema. No Stradella, toque o botão de 7ª de D e deixe a ♯11 com a mão direita.',
- secs:[['A','C7M|C7M|D7#11|D7#11|Dm7|G7|C7M|Dm7:2 G7:2'],['A','C7M|C7M|D7#11|D7#11|Dm7|G7|C7M|C7M'],['Ponte','F7M|F7M|F7M|F7M|D7|D7|Dm7|G7'],['A','C7M|C7M|D7#11|D7#11|Dm7|G7|C7M|C7M']]},
-{t:'All the Things You Are',k:'Lá♭ maior',sty:'swing',bpm0:60,bpm1:140,tip:'Modula o tempo todo, mas é sempre ii–V–I. Treine cada seção sozinha e repare que o formato da mão se repete em tons diferentes.',
- secs:[['A','Fm7|Bbm7|Eb7|Ab7M|Db7M|G7|C7M|C7M'],['A2','Cm7|Fm7|Bb7|Eb7M|Ab7M|D7|G7M|G7M'],['Ponte','Am7|D7|G7M|G7M|F#m7b5|B7|E7M|C7'],['A3','Fm7|Bbm7|Eb7|Ab7M|Db7M|Dbm7|Cm7|Bdim|Bbm7|Eb7|Ab7M|Gm7b5:2 C7:2']]},
-{t:'Over the Rainbow (Jarrett)',k:'Fá maior',sty:'balada',bpm0:40,bpm1:60,tip:'Harmonia tirada da transcrição de Grossnick (La Scala, ECM 1997), simplificada para a mão esquerda. No nível Cores aparecem os 9sus: F9sus = baixo F + E♭ maior; C9sus = baixo C + B♭ maior.',
+{t:'Summertime',k:'Lá menor',sty:'balada',bpm0:50,bpm1:80,tip:'Clichê de linha: Am – Am/G – F♯m7(♭5) – F7 – E7. O baixo desce cromático pelas inversões. Am6 no 80 baixos: baixo A + botão de 7ª de D.',
+ secs:[['A','Am6|E7|Am6|Am6|Dm7|Dm7|Bm7b5:2 E7:2|E7'],['A2','Am6|E7|Am6|Am6|C|Bm7b5:2 E7:2|Am6|Bm7b5:2 E7:2']],
+ jz:[['A','Am6|Bm7b5:2 E7b9:2|Am:2 Am/G:2|F#m7b5:2 F7:2|Dm7|Dm6|Bm7b5:2 Bb7:2|E7b9'],['A2','Am6|Bm7b5:2 E7b9:2|Am:2 Am/G:2|F#m7b5:2 F7:2|C7M:2 A7b9:2|Dm7:2 E7b9:2|Am6:2 F7:2|Bm7b5:2 E7b9:2']]},
+{t:'Fly Me to the Moon',k:'Dó maior',sty:'swing',bpm0:60,bpm1:120,tip:'Ciclo de quintas com substitutos: B♭7 no lugar de E7 e D♭7 no lugar de G7 (trítono). No baixo, a chegada cromática cai sozinha.',
+ secs:[['A','Am7|Dm7|G7|C7M:2 C7:2|F7M|Bm7b5|E7|Am7:2 A7:2'],['B','Dm7|G7|C7M|A7|Dm7|G7|C7M|Bm7b5:2 E7:2'],['A','Am7|Dm7|G7|C7M:2 C7:2|F7M|Bm7b5|E7|Am7:2 A7:2'],['C','Dm7|G7|Em7:2 A7:2|Dm7|G7|C7M|Bm7b5:2 E7:2']],
+ jz:[['A','Am9|Dm9|Dm7:2 G7b9:2|C7M9:2 Gm7 C7|F7M9|Bm7b5:2 Bb7:2|E7b9|Am9:2 Em7b5 A7b9'],['B','Dm9|G13|C7M9:2 Em7b5:2|A7b9|Dm9|G7:2 Db7:2|C7M9|Bm7b5:2 E7b9:2'],['A','Am9|Dm9|Dm7:2 G7b9:2|C7M9:2 Gm7 C7|F7M9|Bm7b5:2 Bb7:2|E7b9|Am9:2 Em7b5 A7b9'],['C','Dm9|G13|Em7:2 A7b9:2|Dm9:2 Ab7:2|Dm7:2 G7b9:2|C6|Dm7:2 G13:2|C6:2 Bm7b5 E7b9']]},
+{t:'Autumn Leaves',k:'Sol menor',sty:'swing',bpm0:60,bpm1:130,tip:'ii–V–I maior e menor, com o clichê Gm – Gm/F – Em7(♭5) no baixo e o B7 substituindo o F7.',
+ secs:[['A','Cm7|F7|Bb7M|Eb7M|Am7b5|D7|Gm6|Gm6'],['A','Cm7|F7|Bb7M|Eb7M|Am7b5|D7|Gm6|Gm6'],['B','Am7b5|D7b9|Gm6|Gm6|Cm7|F7|Bb7M|Eb7M'],['C','Am7b5|D7b9|Gm7:2 C7:2|Fm7:2 Bb7:2|Eb7M|Am7b5:2 D7:2|Gm6|Gm6']],
+ jz:[['A','Cm9|F13|Bb7M9|Eb7M9|Am7b5|D7b9|Gm7:2 Gm/F:2|Em7b5:2 G7b9:2'],['A','Cm9|F13|Bb7M9|Eb7M9|Am7b5|D7b9|Gm6|Gm6'],['B','Am7b5|D7b9|Gm7:2 Gm/F:2|Em7b5:2 G7b9:2|Cm9|F7:2 B7:2|Bb7M9|Eb7M9'],['C','Am7b5|D7b9|Gm7:2 C13:2|Fm7:2 Bb13:2|Eb7M9|Am7b5:2 D7b9:2|Gm6:2 Gm/F:2|Em7b5:2 G7b9:2']]},
+{t:'Blues em Fá (jazz blues)',k:'Fá maior',sty:'swing',bpm0:60,bpm1:130,tip:'Na versão jazz, é um blues "bebop": cadeias de ii–V descendo de F até Gm. Ótimo para o baixo caminhante cromático.',
+ secs:[['Blues','F7|Bb7|F7|Cm7:2 F7:2|Bb7|Bdim|F7|D7|Gm7|C7|F7:2 D7:2|Gm7:2 C7:2']],
+ jz:[['Blues','F7M|Em7b5:2 A7b9:2|Dm7:2 G7:2|Cm7:2 F7:2|Bb7|Bbm7:2 Eb7:2|Am7:2 D7b9:2|Abm7:2 Db7:2|Gm9|C13|Am7:2 D7b9:2|Gm7:2 C7b9:2']]},
+{t:'Blue Bossa',k:'Dó menor',sty:'bossa',bpm0:60,bpm1:140,tip:'Na versão jazz, Cm9, Fm9 e Ab13 dão a cor de bossa. O A♭7 no fim troca o G7 (trítono) e o baixo chega cromático no Dm7(♭5).',
+ secs:[['A','Cm7|Cm7|Fm7|Fm7|Dm7b5|G7b9|Cm7|Cm7'],['B','Ebm7|Ab7|Db7M|Db7M|Dm7b5|G7b9|Cm7|Dm7b5:2 G7:2']],
+ jz:[['A','Cm9|Cm9|Fm9|Fm9|Dm7b5|G7b9|Cm9|Cm9:2 Bb7:2'],['B','Ebm9|Ab13|Db7M9|Db7M9|Dm7b5|G7b9|Cm9:2 Ab7:2|Dm7b5:2 G7b9:2']]},
+{t:'Garota de Ipanema',k:'Fá maior',sty:'bossa',bpm0:60,bpm1:130,tip:'Com 7M(9) e 13 a bossa ganha cor. Na ponte, a mão viaja: G♭ → B → F♯m → D → Gm → E♭.',
+ secs:[['A','F7M|F7M|G7|G7|Gm7|Gb7|F7M|Gb7'],['A','F7M|F7M|G7|G7|Gm7|Gb7|F7M|F7M'],['Ponte','Gb7M|Gb7M|B7|B7|F#m7|F#m7|D7|D7|Gm7|Gm7|Eb7|Eb7|Am7|D7b9|Gm7|C7b9'],['A','F7M|F7M|G7|G7|Gm7|Gb7|F7M|Gb7']],
+ jz:[['A','F7M9|F7M9|G13|G13|Gm9|Gb7|F7M9|Gb7'],['A','F7M9|F7M9|G13|G13|Gm9|Gb7|F7M9|F7M9'],['Ponte','Gb7M9|Gb7M9|B13|B13|F#m9|F#m9|D13|D13|Gm9|Gm9|Eb13|Eb13|Am7|D7b9|Gm9|C7b9'],['A','F7M9|F7M9|G13|G13|Gm9|Gb7|F7M9|Gb7']]},
+{t:'Misty',k:'Mi♭ maior',sty:'balada',bpm0:45,bpm1:70,tip:'Balada cheia de ii–V curtos. Com 9ª e 13ª a mão esquerda já soa como um pianista de jazz.',
+ secs:[['A','Eb7M|Bbm7:2 Eb7:2|Ab7M|Abm7:2 Db7:2|Eb7M:2 Cm7:2|Fm7:2 Bb7:2|Gm7:2 C7:2|Fm7:2 Bb7:2'],['A','Eb7M|Bbm7:2 Eb7:2|Ab7M|Abm7:2 Db7:2|Eb7M:2 Cm7:2|Fm7:2 Bb7:2|Eb6|Eb6'],['Ponte','Bbm7|Eb7|Ab7M|Ab7M|Am7|D7|Gm7:2 C7:2|Fm7:2 Bb7:2'],['A','Eb7M|Bbm7:2 Eb7:2|Ab7M|Abm7:2 Db7:2|Eb7M:2 Cm7:2|Fm7:2 Bb7:2|Eb6|Eb6']],
+ jz:[['A','Eb7M9|Bbm9:2 Eb13:2|Ab7M9|Abm9:2 Db13:2|Eb7M9:2 C7b9:2|Fm9:2 Bb13:2|Gm7:2 C7b9:2|Fm7:2 Bb7b9:2'],['A','Eb7M9|Bbm9:2 Eb13:2|Ab7M9|Abm9:2 Db13:2|Eb7M9:2 C7b9:2|Fm9:2 Bb13:2|Eb6:2 C7b9:2|Fm7:2 Bb7b9:2'],['Ponte','Bbm9|Eb13|Ab7M9|Ab7M9|Am9|D13|Gm7:2 C7b9:2|Fm9:2 Bb13:2'],['A','Eb7M9|Bbm9:2 Eb13:2|Ab7M9|Abm9:2 Db13:2|Eb7M9:2 C7b9:2|Fm9:2 Bb13:2|Eb6:2 E7:2|Eb6']]},
+{t:'Take the A Train',k:'Dó maior',sty:'swing',bpm0:70,bpm1:160,tip:'O D7 com ♯11 é a assinatura do tema; no Stradella, D9 soa bem e a ♯11 fica na mão direita. Na ponte, o D13 prepara a volta.',
+ secs:[['A','C7M|C7M|D7#11|D7#11|Dm7|G7|C7M|Dm7:2 G7:2'],['A','C7M|C7M|D7#11|D7#11|Dm7|G7|C7M|C7M'],['Ponte','F7M|F7M|F7M|F7M|D7|D7|Dm7|G7'],['A','C7M|C7M|D7#11|D7#11|Dm7|G7|C7M|C7M']],
+ jz:[['A','C7M9|C7M9|D9|D9|Dm9|G13|C7M9:2 A7b9:2|Dm9:2 G13:2'],['A','C7M9|C7M9|D9|D9|Dm9|G13|C7M9:2 Bb7:2|A7b9'],['Ponte','F7M9|F7M9|F7M9|F7M9|D13|D13|Dm9|G7b9'],['A','C7M9|C7M9|D9|D9|Dm9|G13|C7M9:2 A7b9:2|Dm7:2 Db7:2']]},
+{t:'All the Things You Are',k:'Lá♭ maior',sty:'swing',bpm0:60,bpm1:140,tip:'Modula o tempo todo, mas é sempre ii–V–I. Na versão jazz entram 9ªs, 13ªs e substitutos de trítono nas cadências.',
+ secs:[['A','Fm7|Bbm7|Eb7|Ab7M|Db7M|G7|C7M|C7M'],['A2','Cm7|Fm7|Bb7|Eb7M|Ab7M|D7|G7M|G7M'],['Ponte','Am7|D7|G7M|G7M|F#m7b5|B7|E7M|C7'],['A3','Fm7|Bbm7|Eb7|Ab7M|Db7M|Dbm7|Cm7|Bdim|Bbm7|Eb7|Ab7M|Gm7b5:2 C7:2']],
+ jz:[['A','Fm9|Bbm9|Eb13|Ab7M9|Db7M9|Dm7b5:2 G7b9:2|C7M9|Gm7:2 C7b9:2'],['A2','Cm9|Fm9|Bb13|Eb7M9|Ab7M9|Am7b5:2 D7b9:2|G7M9|Gm7:2 C7:2'],['Ponte','Am9|D13|G7M9|G7M9|F#m7b5|B7b9|E7M9|Gm7:2 C7b9:2'],['A3','Fm9|Bbm9|Eb13|Ab7M9|Db7M9|Dbm7:2 Gb7:2|Cm7|Bdim|Bbm9|Eb13|Ab7M9:2 F7b9:2|Bbm7:2 Eb7b9:2']]},
+{t:'Over the Rainbow (Jarrett)',k:'Fá maior',sty:'balada',bpm0:40,bpm1:60,tip:'Harmonia tirada da transcrição de Grossnick (La Scala, ECM 1997), adaptada para a mão esquerda. F9sus = baixo F + E♭ maior; C9sus = baixo C + B♭ maior.',
  secs:[['A1','F7M9:2 Dm9:2|Am7:2 C13 Fsus9|Bbadd9:2 C7:2|Am7:2 F/A Fsus9|Bbadd9:2 Ebsus9:2|A7b9:2 D7b9:2|Db7M9:2 Csus9:2|F/C:2 C7:2'],
   ['A2','F/A:2 Dm9:2|Am7:2 C13 Fsus9|Bbadd9:2 C9:2|Am7:2 F/A Fsus9|Bbadd9:2 Eb9:2|Dm7:2 D7b9:2|Db7M9:2 Csus9:2|F/C:2 Bb/F C/F'],
-  ['Ponte','F7M9/C|Csus9:2 C7:2|F6/C:2 Am7:2|Gm7:2 Bb/D C/E|F/C|G/B Bm7 E7b9|Am:2 Dsus9:2|Gsus9:2 C9:2'],
+  ['Ponte','F7M9/C|Csus9:2 C7:2|F6/C:2 Am7:2|Gm7:2 Bb/D C/E|F/C|G/B:1 Bm7:1 E7b9:2|Am:2 Dsus9:2|Gsus9:2 C9:2'],
   ['A3','Bm7b5:2 Bbm9:2|Am7:2 F Fsus9|Bb7M9:2 C9:2|Am7:2 Fsus9:2|Bbadd9:2 Ebsus9:2|A7b9:2 D7b9:2|Db7M9:2 Csus9:2|F/C:2 Csus9:2']]}
 ];
+SONGS[9].jz=SONGS[9].secs;
 const NF={C:0,G:1,D:2,A:3,E:4,B:5,'F#':6,Gb:6,'C#':-5,Db:-5,'G#':-4,Ab:-4,'D#':-3,Eb:-3,'A#':-2,Bb:-2,F:-1};
 const QI={'':0,m:1,'7':2,'7M':3,'6':4,m7:5,m6:6,m7b5:7,dim:8,'9':9,m9:10,'7M9':11,'7b9':13,sus9:14,'13':15};
-const LV=[
- {'':'',m:'m','7':'7','7M':'','6':'',m6:'m',m7:'m',m7b5:'m7b5',dim:'dim','9':'7',m9:'m','7M9':'','7b9':'7','13':'7',sus9:'7',add9:'','7#11':'7'},
+const LV=[null,
  {'':'',m:'m','7':'7','7M':'7M','6':'6',m6:'m6',m7:'m7',m7b5:'m7b5',dim:'dim','9':'7',m9:'m7','7M9':'7M','7b9':'7','13':'7',sus9:'sus9',add9:'','7#11':'7'},
  {add9:'','7#11':'9'}];
-const LVN=['Essencial','Sétimas','Cores'];
+const MINQ=['m','m6','m7','m9','m7b5','dim'];
 const prettyC=s=>s.replace(/^([A-G])b/,'$1♭').replace(/^([A-G])#/,'$1♯').replace(/\/([A-G])b/,'/$1♭').replace(/\/([A-G])#/,'/$1♯').replace(/b(\d)/g,'♭$1').replace(/#(\d)/g,'♯$1').replace('dim','°');
 function parseTok(tok){const [s,bt]=tok.split(':');const m=s.match(/^([A-G][b#]?)(.*?)(?:\/([A-G][b#]?))?$/);return {s,root:m[1],q:m[2],bass:m[3]||null,beats:bt?+bt:0}}
-function songData(S){return S.secs.map(([nm,str])=>({nm,bars:str.split('|').filter(b=>b.trim()).map(b=>{const toks=b.trim().split(/\s+/).map(parseTok);const used=toks.reduce((a,t)=>a+t.beats,0),free=toks.filter(t=>!t.beats).length;toks.forEach(t=>{if(!t.beats)t.beats=(4-used)/free});return toks})}))}
 function qualOf(q){const map=LV[st.lvl];let x=(map&&map[q]!==undefined)?map[q]:q;return QI[x]!==undefined?x:''}
+function songData(S){
+  const src=st.harm?S.jz:S.secs;
+  const sd=src.map(([nm,str])=>({nm,bars:str.split('|').filter(b=>b.trim()).map(b=>{const toks=b.trim().split(/\s+/).map(parseTok);const used=toks.reduce((a,t)=>a+t.beats,0),free=toks.filter(t=>!t.beats).length;toks.forEach(t=>{if(!t.beats)t.beats=(4-used)/free});return toks})}));
+  const all=sd.flatMap(s=>s.bars.flat());
+  let prev=-1;
+  all.forEach((t,i)=>{
+    const nx=all[(i+1)%all.length];const nr=pcOf(NF[nx.bass||nx.root]);
+    const r=pcOf(NF[t.bass||t.root]),rr=pcOf(NF[t.root]);
+    const mi=MINQ.includes(t.q),h5=(t.q==='m7b5'||t.q==='dim')?6:7;
+    const third=(rr+(t.q.startsWith('sus')?5:mi?3:4))%12,fifth=(rr+h5)%12,sev=(rr+(t.q==='7M'||t.q==='7M9'?11:10))%12;
+    const dd=(nr-r+12)%12;let ap=dd<=6?(nr+11)%12:(nr+1)%12;
+    const n=Math.round(t.beats);let w;
+    if(n>=4)w=[r,third,fifth,ap];else if(n===3)w=[r,fifth,ap];else if(n===2)w=[r,ap];else w=[r];
+    if(n>=2&&w[w.length-2]===ap){ap=dd<=6?(nr+1)%12:(nr+11)%12;w[w.length-1]=ap}
+    t.walk=w;t.fifth=t.bass?r:fifth;prev=w[w.length-1];
+  });
+  return sd;
+}
 function chordOf(t){
   const f=NF[t.root],q=qualOf(t.q),C=CH[QI[q]];
   const h=(!has120()&&C.h80)?C.h80:C.h;let b=['f',0];
   if(t.bass){const semi=(pcOf(NF[t.bass])-pcOf(f)+12)%12;const c=cands(semi);b=Math.abs(c[0][1])<=Math.abs(c[1][1])+.5?c[0]:c[1]}
-  return {f,q,C,pos:[b,...h],name:t.root+C.n+(t.bass?'/'+t.bass:'')};
+  return {f,q,C,h,b,pos:[b,...h],name:t.root+C.n+(t.bass?'/'+t.bass:'')};
 }
+function walkPos(t,f){const rp=pcOf(f);let po=0;return t.walk.map((pc,i)=>{const cs=cands((pc-rp+12)%12);const sc=cs.map(([r,o])=>Math.abs(o-po)+(r==='cb'?.3:0));const c=sc[0]<=sc[1]?cs[0]:cs[1];po=c[1];return [c[0],c[1],i+1]})}
 let SD=null,selTok=null;
 function showChord(t){
   const c=chordOf(t);TR=c.f;cur=c.pos;selTok=t;
@@ -409,19 +439,22 @@ function showChord(t){
   const set=[bassPc];cur.slice(1).forEach(([r,o])=>pcs(r,o).forEach(p=>{if(!set.includes(p))set.push(p)}));
   $('name').textContent=prettyC(c.name);
   $('notes').textContent=set.map(p=>pretty(pcName(p))).join('  ');
-  $('tip').textContent=(t.s!==c.name?'Na partitura: '+prettyC(t.s)+'. ':'')+((!has120()&&c.C.tip80)?c.C.tip80:c.C.tip);
-  draw(cur.map(a=>[a[0],a[1]]));
+  let tip=(t.s!==c.name?'Na partitura: '+prettyC(t.s)+'. ':'')+((!has120()&&c.C.tip80)?c.C.tip80:c.C.tip);
+  if(st.bmode===2){tip+=' Baixo caminhante (números no painel): '+t.walk.map(p=>pretty(pcName(p))).join(' – ')+'. A última nota chega cromática no próximo acorde.';draw([...walkPos(t,c.f),...c.h.map(a=>[a[0],a[1]])])}
+  else draw(cur.map(a=>[a[0],a[1]]));
+  $('tip').textContent=tip;
   document.querySelectorAll('#bars .ch').forEach(e=>e.classList.toggle('sel',e._t===t));
 }
 function renderTemas(){
   const S=SONGS[st.song];SD=songData(S);
   $('songs').innerHTML=SONGS.map((s,i)=>`<button class="chip" data-i="${i}" aria-pressed="${i===st.song}">${i+1}. ${esc(s.t)}</button>`).join('');
   [...$('lvl').children].forEach(b=>b.setAttribute('aria-pressed',+b.dataset.v===st.lvl));
-  $('secs').innerHTML=['Tudo',...SD.map(s=>s.nm)].map((n,i)=>`<button data-v="${i-1}" aria-pressed="${i-1===st.sec}">${esc(n)}</button>`).join('');
+  [...$('harm').children].forEach(b=>b.setAttribute('aria-pressed',+b.dataset.v===st.harm));
+  [...$('bmode').children].forEach(b=>b.setAttribute('aria-pressed',+b.dataset.v===st.bmode));
   if(st.sec>=SD.length)st.sec=-1;
-  $('tinfo').textContent=`${S.k} · ${S.sty==='bossa'?'bossa':S.sty==='balada'?'balada':'swing'} · comece em ${S.bpm0} bpm, alvo ${S.bpm1} bpm`;
-  const bars=$('bars');bars.innerHTML='';
-  let n=0;
+  $('secs').innerHTML=['Tudo',...SD.map(s=>s.nm)].map((n,i)=>`<button data-v="${i-1}" aria-pressed="${i-1===st.sec}">${esc(n)}</button>`).join('');
+  $('tinfo').textContent=`${S.k} · ${S.sty} · comece em ${S.bpm0} bpm, alvo ${S.bpm1} bpm`;
+  const bars=$('bars');bars.innerHTML='';let n=0;
   SD.forEach((sec,si)=>{
     const h=document.createElement('p');h.className='slab';h.textContent=sec.nm;bars.appendChild(h);
     const g=document.createElement('div');g.className='bgrid';
@@ -430,13 +463,12 @@ function renderTemas(){
       bar.forEach(t=>{const b=document.createElement('button');b.className='ch';b.style.flex=t.beats;b.textContent=prettyC(t.s);b._t=t;b.onclick=()=>showChord(t);d.appendChild(b)});
       g.appendChild(d)});
     bars.appendChild(g)});
-  const st0=S.bpm0;
   $('study').innerHTML=[
-    `Só os baixos: deixe o acompanhamento ligado em ${st0} bpm e toque apenas a fundamental de cada acorde, junto com o som.`,
-    'Nível Essencial: baixo + um botão de acorde, até passar a música inteira sem olhar para a mão.',
-    'Nível Sétimas: troque para 7M, m7 e 6. Volte ao andamento lento a cada nível novo.',
-    'Baixo alternado: no tempo 3, toque a 5ª (uma casa para baixo), como o acompanhamento faz.',
-    `Nível Cores e acelerar: ligue "+5 bpm a cada volta" e vá até ${S.bpm1} bpm.`,
+    `Harmonia Original, voicing Simples, baixo Fundamental, ${S.bpm0} bpm: passe a forma inteira sem olhar para a mão.`,
+    'Baixo Alternado: no tempo 3 entra a 5ª ou a inversão. Sinta a mão saindo da fundamental.',
+    'Baixo Caminhante: siga os números 1-2-3-4 no painel. O 4 é sempre a nota cromática que chega no próximo acorde.',
+    'Harmonia Jazz + voicing Rico: 9ªs, 13ªs, Am6, clichês de linha (Am – Am/G – F♯m7(♭5)) e substitutos de trítono.',
+    `Ligue "+5 bpm a cada volta" e suba até ${S.bpm1} bpm. Só acelere quando o caminhante estiver limpo.`,
     S.tip].map(t=>`<li>${esc(t)}</li>`).join('');
   $('studyTitle').textContent='Roteiro de estudo';
   $('bpm').value=P.bpm;$('bpmv').textContent=P.bpm;
@@ -448,33 +480,40 @@ if(!SONGS[st.song])st.song=0;
 P.bpm=st.tbpm||SONGS[st.song].bpm0;
 const saveB=()=>{st.tbpm=P.bpm;save()};
 function seqBars(){return (st.sec<0?SD:[SD[st.sec]]).flatMap((s,si0)=>{const si=st.sec<0?si0:st.sec;return s.bars.map((b,bi)=>({b,k:si+'-'+bi}))})}
-function click(t,acc){const o=ac.createOscillator(),v=ac.createGain();o.frequency.value=acc?1600:1100;v.gain.setValueAtTime(acc?.25:.15,t);v.gain.exponentialRampToValueAtTime(.001,t+.05);o.connect(v);v.connect(ac.destination);o.start(t);o.stop(t+.06)}
+function click(t,acc){const o=ac.createOscillator(),v=ac.createGain();o.frequency.value=acc?1600:1100;v.gain.setValueAtTime(acc?.22:.12,t);v.gain.exponentialRampToValueAtTime(.001,t+.05);o.connect(v);v.connect(ac.destination);o.start(t);o.stop(t+.06)}
 async function startPlay(){
   try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume();}catch(e){return}
   const btn=$('tplay');btn.textContent='Carregando…';
   const sf=await loadSF();
   const seq=seqBars(),S=SONGS[st.song];
   const plan=seq.map(({b,k})=>{let beat=0;return {k,ch:b.map(t=>{const c=chordOf(t);TR=c.f;const bp=pcs(c.pos[0][0],c.pos[0][1])[0];
-    const fifth=t.bass?bp:(pcOf(c.f)+(c.q==='m7b5'||c.q==='dim'?6:7))%12;const set=[];c.pos.slice(1).forEach(([r,o])=>pcs(r,o).forEach(p=>{if(!set.includes(p))set.push(p)}));
-    const o={t,from:beat,to:beat+t.beats,bp,fifth,set};beat+=t.beats;return o})}});
-  const names=new Set();plan.forEach(p=>p.ch.forEach(c=>{names.add(bassN(c.bp));names.add(bassN(c.fifth));c.set.forEach(x=>names.add(chN(x)))}));
+    const set=[];c.pos.slice(1).forEach(([r,o])=>pcs(r,o).forEach(p=>{if(!set.includes(p))set.push(p)}));
+    const o={t,from:beat,to:beat+t.beats,bp,fifth:t.fifth,walk:t.walk,set};beat+=t.beats;return o})}});
+  const names=new Set();plan.forEach(p=>p.ch.forEach(c=>{[c.bp,c.fifth,...c.walk].forEach(x=>names.add(bassN(x)));c.set.forEach(x=>names.add(chN(x)))}));
   const B={};await Promise.all([...names].map(async n=>{B[n]=await getBuf(sf,n)}));
   btn.textContent='■ Parar';P.on=true;
-  const pat=S.sty==='bossa'?[[0,'b'],[1.5,'c'],[2,'f'],[3,'c']]:[[0,'b'],[1,'c'],[2,'f'],[3,'c']];
+  const bossa=S.sty==='bossa',ballad=S.sty==='balada';
+  const comp=bossa?[1.5,3]:[1,3];
   let bar=-1,beat=0,next=ac.currentTime+.15;
   const nt=(n,f,t,d,g,gs)=>{const b=B[n];if(b)smp(b,t,d,g);else tone(f,t,d,gs)};
   const sched=()=>{
     while(P.on&&next<ac.currentTime+.15){
       const bd=60/P.bpm;
-      if(bar<0){if($('clk').checked||true)click(next,beat===0);beat++;next+=bd;if(beat===4){bar=0;beat=0}continue}
+      if(bar<0){click(next,beat===0);beat++;next+=bd;if(beat===4){bar=0;beat=0}continue}
       const p=plan[bar];
       if($('clk').checked)click(next,beat===0);
       if(beat===0)P.q.push({t:next,k:p.k});
-      p.ch.forEach(c=>{if(c.from===beat&&beat>0)P.q.push({t:next,k:p.k,c:c.t});if(beat===0&&c.from===0)P.q.push({t:next,k:p.k,c:c.t})});
-      if($('acmp').checked)pat.forEach(([off,kind])=>{if(Math.floor(off)!==beat)return;const tt=next+(off-beat)*bd;const c=p.ch.find(c=>off>=c.from&&off<c.to);if(!c)return;
-        if(kind==='b')nt(bassN(c.bp),bassF(c.bp),tt,bd*.9,.7,.22);
-        else if(kind==='f')nt(bassN(c.fifth),bassF(c.fifth),tt,bd*.9,.6,.2);
-        else c.set.forEach(x=>nt(chN(x),chF(x),tt,bd*.55,.28,.09))});
+      p.ch.forEach(c=>{if(c.from===beat)P.q.push({t:next,k:p.k,c:c.t})});
+      if($('acmp').checked){
+        const c=p.ch.find(c=>beat>=c.from&&beat<c.to);
+        if(c){let bn=null,dur=bd*.92;
+          if(st.bmode===2){if(bossa){if(beat===c.from)bn=c.walk[0];else if((beat-c.from)%2===0)bn=c.walk[Math.min(beat-c.from,c.walk.length-1)]}else bn=c.walk[Math.min(beat-c.from,c.walk.length-1)]}
+          else if(st.bmode===1){if(beat===c.from)bn=c.bp;else if(beat===2)bn=c.fifth}
+          else{if(beat===c.from||beat===2)bn=c.bp}
+          if(bn!==null)nt(bassN(bn),bassF(bn),next,dur,.7,.22);}
+        comp.forEach(off=>{if(Math.floor(off)!==beat)return;const tt=next+(off-beat)*bd;const cc=p.ch.find(c=>off>=c.from&&off<c.to);if(!cc)return;
+          cc.set.forEach(x=>nt(chN(x),chF(x),tt,bd*(ballad?1.3:bossa?.45:.55),ballad?.22:.26,.08))});
+      }
       beat++;next+=bd;
       if(beat===4){beat=0;bar++;if(bar>=plan.length){bar=0;if($('inc').checked&&P.bpm<S.bpm1){P.bpm=Math.min(S.bpm1,P.bpm+5);$('bpm').value=P.bpm;$('bpmv').textContent=P.bpm;saveB()}}}
     }};
@@ -482,8 +521,11 @@ async function startPlay(){
   const vis=()=>{if(!P.on)return;while(P.q.length&&P.q[0].t<=ac.currentTime){const e=P.q.shift();document.querySelectorAll('#bars .bar').forEach(d=>d.classList.toggle('now',d.dataset.k===e.k));if(e.c)showChord(e.c)}P.raf=requestAnimationFrame(vis)};vis();
 }
 function stopPlay(){P.on=false;clearInterval(P.timer);cancelAnimationFrame(P.raf);P.q=[];const b=$('tplay');if(b)b.textContent='▶ Tocar com metrônomo';document.querySelectorAll('#bars .bar.now').forEach(d=>d.classList.remove('now'))}
+const restart=f=>e=>{const b=e.target.closest('button');if(!b)return;const was=P.on;stopPlay();f(b);render();if(was)startPlay()};
 $('songs').onclick=e=>{const b=e.target.closest('button');if(b){stopPlay();st.song=+b.dataset.i;st.sec=-1;selTok=null;P.bpm=SONGS[st.song].bpm0;st.tbpm=P.bpm;render()}};
-$('lvl').onclick=e=>{const b=e.target.closest('button');if(b){st.lvl=+b.dataset.v;const was=P.on;stopPlay();render();if(was)startPlay()}};
+$('lvl').onclick=restart(b=>{st.lvl=+b.dataset.v});
+$('harm').onclick=restart(b=>{st.harm=+b.dataset.v;selTok=null});
+$('bmode').onclick=restart(b=>{st.bmode=+b.dataset.v});
 $('secs').onclick=e=>{const b=e.target.closest('button');if(b){stopPlay();st.sec=+b.dataset.v;render()}};
 $('bpm').oninput=e=>{P.bpm=+e.target.value;$('bpmv').textContent=P.bpm;saveB()};
 $('bminus').onclick=()=>{P.bpm=Math.max(30,P.bpm-5);$('bpm').value=P.bpm;$('bpmv').textContent=P.bpm;saveB()};
