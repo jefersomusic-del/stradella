@@ -33,8 +33,9 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .seg{display:inline-flex;background:var(--soft);border-radius:999px;padding:4px}
 .seg button{min-height:40px;padding:0 16px;border:0;border-radius:999px;background:none;font-weight:500;color:var(--mut)}
 .seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+@media(max-width:480px){.seg{flex-wrap:wrap;border-radius:22px}.seg button{padding:0 11px}#mode button{padding:0 9px;font-size:15px}}
 </style>
-<header class="wrap bar"><h1>Baixos <span>Stradella</span></h1><div class="seg" id="mode"><button data-v="acordes">Acordes</button><button data-v="escalas">Escalas</button><button data-v="temas">Temas</button></div></header>
+<header class="wrap bar"><h1>Baixos <span>Stradella</span></h1><div class="seg" id="mode"><button data-v="acordes">Acordes</button><button data-v="escalas">Escalas</button><button data-v="cadencias">Cadências</button><button data-v="temas">Temas</button></div></header>
 
 <style>
 .main{display:grid;gap:18px;grid-template-columns:minmax(0,1fr);grid-template-areas:"ctl" "pan" "res";padding-bottom:24px}
@@ -58,9 +59,9 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 #trans small{opacity:.7;font-weight:400}
 #bars .slab{font:700 15px "Space Grotesk",sans-serif;margin:14px 0 6px;color:var(--mut)}
 .bgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
-.bar{position:relative;display:flex;gap:3px;border:1px solid var(--line);border-radius:10px;padding:16px 4px 4px;min-height:58px}
-.bar i{position:absolute;top:2px;left:6px;font-size:11px;font-style:normal;color:var(--mut)}
-.bar.now{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc)}
+.meas{position:relative;display:flex;gap:3px;border:1px solid var(--line);border-radius:10px;padding:16px 4px 4px;min-height:58px}
+.meas i{position:absolute;top:2px;left:6px;font-size:11px;font-style:normal;color:var(--mut)}
+.meas.now{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc)}
 .ch{min-width:0;border:0;border-radius:7px;background:var(--soft);font:500 14px "Space Grotesk",sans-serif;padding:6px 2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ch.sel{background:var(--acc);color:#fff}
 @media(max-width:600px){.bgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -69,23 +70,26 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 <section class="ctl">
   <div id="keyBox"><p class="lbl">Tom</p><div class="keys" id="keys"></div></div>
   <div id="typeBox"><p class="lbl" id="typeLbl">Tipo</p><div class="row" id="types"></div></div>
+  <div id="varBox" hidden><p class="lbl">Formação</p><div class="row" id="vars"></div></div>
   <div class="opts">
-    <div id="invBox"><p class="lbl">Nota no baixo</p><div class="seg" id="inv"><button data-v="1">Fund.</button><button data-v="3">3ª</button><button data-v="5">5ª</button></div></div>
+    <div id="invBox"><p class="lbl">Nota no baixo</p><div class="seg" id="inv"><button data-v="1">Fund.</button><button data-v="3">3ª</button><button data-v="5">5ª</button><button data-v="7">7ª</button></div></div>
     <div><p class="lbl">Acordeão</p><div class="seg" id="size"><button data-v="80">80</button><button data-v="120">120</button></div></div>
+    <div><p class="lbl">Topo do painel</p><div class="seg" id="view"><button data-v="1">Queixo</button><button data-v="0">Chão</button></div></div>
   </div>
   <div id="temaBox" hidden>
-    <div><p class="lbl">Tema</p><div class="row" id="songs"></div></div>
+    <div id="songBox"><p class="lbl">Tema</p><div class="row" id="songs"></div></div>
+    <div id="cadBox"><p class="lbl">Cadência</p><div class="row" id="cads"></div></div>
     <p class="tinfo" id="tinfo"></p>
     <div class="opts">
-      <div><p class="lbl">Harmonia</p><div class="seg" id="harm"><button data-v="0">Original</button><button data-v="1">Jazz</button></div></div>
+      <div id="harmBox"><p class="lbl">Harmonia</p><div class="seg" id="harm"><button data-v="0">Original</button><button data-v="1">Jazz</button></div></div>
       <div><p class="lbl">Voicing</p><div class="seg" id="lvl"><button data-v="1">Simples</button><button data-v="2">Rico</button></div></div>
       <div><p class="lbl">Baixo</p><div class="seg" id="bmode"><button data-v="0">Fundamental</button><button data-v="1">Alternado</button><button data-v="2">Caminhante</button></div></div>
       <div><p class="lbl">Linha do caminhante</p><div class="seg" id="pat"><button data-v="0">Arpejo</button><button data-v="1">Escala</button><button data-v="2">Enclosure</button><button data-v="3">Descendo</button><button data-v="4">Alternar</button></div></div>
-      <div><p class="lbl">Trecho</p><div class="seg" id="secs"></div></div>
+      <div id="secBox"><p class="lbl">Trecho</p><div class="seg" id="secs"></div></div>
     </div>
     <div><p class="lbl">Andamento (bpm)</p><div class="brow"><button class="rb" id="bminus" aria-label="Diminuir 5 bpm">−5</button><input type="range" id="bpm" min="30" max="240" step="1"><button class="rb" id="bplus" aria-label="Aumentar 5 bpm">+5</button><b id="bpmv"></b></div></div>
-    <div><p class="lbl">Treino de transições (loop de 2 compassos)</p><div class="row" id="trans"></div></div>
-    <div class="chk"><label><input type="checkbox" id="hide"> Esconder botões (tocar de memória)</label><label><input type="checkbox" id="clk" checked> Clique do metrônomo</label><label><input type="checkbox" id="acmp" checked> Baixo e acorde junto</label><label><input type="checkbox" id="inc"> +5 bpm a cada volta</label></div>
+    <div id="transBox"><p class="lbl">Treino de transições (loop de 2 compassos)</p><div class="row" id="trans"></div></div>
+    <div class="chk"><label><input type="checkbox" id="hide"> Esconder botões (tocar de memória)</label><label><input type="checkbox" id="clk" checked> Clique do metrônomo</label><label><input type="checkbox" id="acmp" checked> Baixo e acorde junto</label><label><input type="checkbox" id="inc"> +5 bpm a cada volta</label><label id="cycBox"><input type="checkbox" id="cyc"> Mudar de tom a cada volta (ciclo de quintas)</label></div>
     <div class="brow"><button class="tplay" id="tplay">▶ Tocar com metrônomo</button><button class="rb" id="reveal" style="padding:0 14px">Mostrar resposta</button></div>
   </div>
 </section>
@@ -99,7 +103,7 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 </style>
 <section class="panel" aria-label="Painel da mão esquerda">
   <svg id="grid" role="img" aria-label="Mapa dos botões Stradella"></svg>
-  <div class="leg"><span><i style="background:#21a88f"></i>Baixo</span><span><i style="background:#d6386b"></i>Acorde</span><span><i style="border:1.5px dashed #8c8a93"></i>Dó (marcado)</span><span><i style="background:#f5c542"></i>Dedo</span><span>Para baixo = sustenidos</span></div>
+  <div class="leg"><span><i style="background:#21a88f"></i>Baixo</span><span><i style="background:#d6386b"></i>Acorde</span><span><i style="border:1.5px dashed #8c8a93"></i>Dó (marcado)</span><span><i style="background:#f5c542"></i>Dedo</span><span id="legNext"><i style="border:2px solid #f5c542"></i>Próximo acorde</span><span id="legDir"></span></div>
 </section>
 
 <style>
@@ -120,6 +124,7 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
     <button class="play" id="play">▶ Ouvir</button>
   </div>
   <div id="bars" hidden></div>
+  <div class="study" id="pathBox" hidden><h2>Caminho da mão</h2><ol id="path"></ol></div>
   <div class="study"><h2 id="studyTitle">Como estudar</h2><ol id="study"></ol></div>
 </section>
 </main>
@@ -150,6 +155,8 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
     <h2>O raciocínio: baixo + tríade de cima</h2>
     <p>Tire a fundamental do acorde e veja que tríade sobra. C7M = C + (E G B) = baixo C + Mi menor. Cm7 = C + (E♭ G B♭) = baixo C + Mi♭ maior. O formato da mão é o mesmo em qualquer tom.</p>
     <p>Os baixos do Stradella ficam dentro de uma oitava só, por isso a escala "dá a volta" em vez de subir. No 80 baixos não existe a fileira de diminutos: o consultor mostra a melhor aproximação.</p>
+    <p>Subir é ir em direção ao queixo: cada casa para cima é uma quinta (C → G → D). Descer é ir para o chão (C → F → B♭). Quando um acorde não cabe no fim do teclado, o painel mostra a mesma nota na outra ponta.</p>
+    <p class="tip" style="font-size:13px">Formações completas e cadências estudadas a partir do <i>Caderno de Técnica de Acordeão: Nível Elementar</i>, de Gorka Hermosa.</p>
   </div>
 </section>
 
@@ -165,21 +172,28 @@ const ROWDEF={cb:[4],f:[0],M:[0,4,7],m:[0,3,7],7:[0,4,10],d:[0,3,9]};
 const CH=[
 {n:'',l:'Maior',t:'M',h:[['M',0]],tip:'Baixo + botão maior.'},
 {n:'m',l:'m',t:'m',h:[['m',0]],tip:'Baixo + botão menor.'},
-{n:'7',l:'7',t:'M',h:[['7',0]],tip:'Baixo + botão de 7ª (geralmente sem a 5ª).'},
-{n:'7M',l:'7M',t:'M',h:[['m',4]],tip:'Tira a fundamental: sobra a tríade menor da 3ª. Some o botão maior junto para o acorde completo.'},
-{n:'6',l:'6',t:'M',h:[['m',3]],tip:'Tríade menor da 6ª sobre o baixo (Am sobre C = C6).'},
+{n:'7',l:'7',t:'M',h:[['7',0]],tip:'Baixo + botão de 7ª (geralmente sem a 5ª).',alt:[{l:'Completo',h:[['7',0],['M',0]],tip:'Botão de 7ª + botão maior: entra a 5ª que falta no botão de 7ª.'},{l:'Completo, 1 botão',h:[['d',1]],only120:1,tip:'Só o diminuto da 5ª (G° sobre C): dá 3ª, 5ª e ♭7 com um dedo.'}]},
+{n:'7M',l:'7M',t:'M',s:'M',h:[['m',4]],tip:'Tira a fundamental: sobra a tríade menor da 3ª. Some o botão maior junto para o acorde completo.'},
+{n:'6',l:'6',t:'M',s:'6',h:[['m',3]],tip:'Tríade menor da 6ª sobre o baixo (Am sobre C = C6), sem a 5ª.',alt:[{l:'Completo',h:[['M',0],['m',3]],tip:'Maior + menor da 6ª (C + Am): agora com a 5ª.'}]},
 {n:'m7',l:'m7',t:'m',h:[['M',-3]],tip:'Tríade maior da ♭3 sobre o baixo (E♭ sobre C = Cm7).'},
-{n:'m6',l:'m6',t:'m',h:[['m',0],['d',0]],h80:[['7',-1]],tip:'Menor + diminuto juntos dão o m6 completo.',tip80:'Truque clássico do acordeão: baixo + botão de 7ª uma quarta acima (D7 sobre A = Am6).'},
+{n:'m6',l:'m6',t:'m',s:'6',h:[['m',0],['d',0]],h80:[['7',-1]],tip:'Menor + diminuto juntos dão o m6 completo.',tip80:'Truque clássico do acordeão: baixo + botão de 7ª uma quarta acima (D7 sobre A = Am6).'},
 {n:'m7(♭5)',l:'m7(♭5)',t:'m',f5:'d',h:[['m',-3]],tip:'Tríade menor da ♭3 sobre o baixo (E♭m sobre C).'},
-{n:'°',l:'° (dim)',t:'m',f5:'d',h:[['d',0]],h80:[['m',-3]],tip:'Botão diminuto (tem a ♭3 e a 6ª/♭♭7).',tip80:'Sem fileira de diminutos: aproximação pelo meio-diminuto (menor da ♭3).'},
+{n:'°',l:'° (tríade)',t:'m',f5:'d',h:[['d',-3]],h80:[['m',-3]],tip:'Botão diminuto da ♭3 sobre o baixo (E♭° sobre C): fundamental, ♭3 e ♭5.',tip80:'Sem fileira de diminutos: aproximação pelo meio-diminuto (menor da ♭3).'},
 {n:'9',l:'9',t:'M',h:[['7',0],['m',1]],tip:'Botão de 7ª + menor da 5ª (Gm sobre C7 = C9).'},
 {n:'m9',l:'m9',t:'m',h:[['m',0],['m',1]],tip:'Menor + menor da 5ª (Cm + Gm = Cm9).'},
-{n:'7M(9)',l:'7M(9)',t:'M',h:[['m',4],['M',1]],tip:'Menor da 3ª + maior da 5ª.'},
-{n:'7M(9) aberto',l:'7M(9) sem 3ª',t:'M',h:[['M',1]],tip:'Maior da 5ª sobre o baixo (G sobre C): som aberto, sem a terça.'},
+{n:'7M(9)',l:'7M(9)',t:'M',s:'M',h:[['m',4],['M',1]],tip:'Menor da 3ª + maior da 5ª.',alt:[{l:'Mão fechada',h:[['M',0],['M',1]],tip:'Dois botões maiores vizinhos (C + G): as mesmas notas, com a mão bem mais fechada.'}]},
+{n:'7M(9) aberto',l:'7M(9) sem 3ª',t:'M',s:'M',h:[['M',1]],tip:'Maior da 5ª sobre o baixo (G sobre C): som aberto, sem a terça.'},
 {n:'7(♭9)',l:'7(♭9)',t:'M',h:[['7',0],['d',4]],h80:[['7',0]],tip:'Botão de 7ª + diminuto da 3ª.',tip80:'Sem diminutos: toque a 7ª e ponha a ♭9 na mão direita.'},
 {n:'9sus',l:'9sus',t:'M',h:[['M',-2]],tip:'Maior um tom abaixo sobre o baixo (E♭ sobre F = F9sus). Som aberto, muito usado no jazz e no gospel.'},
-{n:'13',l:'13',t:'M',h:[['7',0],['m',3]],tip:'Botão de 7ª + menor da 6ª (C7 + Am = C13).'}
+{n:'13',l:'13',t:'M',h:[['7',0],['m',3]],tip:'Botão de 7ª + menor da 6ª (C7 + Am = C13), sem a 5ª e sem a 9ª.',alt:[{l:'Completo',h:[['m',1],['m',3]],tip:'Dois botões menores (Gm + Am sobre C): 3ª, 5ª, ♭7, 9ª e 13ª.'}]},
+{n:'°7',l:'°7',t:'m',f5:'d',s:'6',h:[['d',0],['d',-3]],h80:[['m',-3]],tip:'Dois diminutos a 3 casas (C° + E♭° sobre C): o acorde completo.',tip80:'Sem fileira de diminutos: aproximação pelo meio-diminuto (menor da ♭3). A ♭♭7 fica na mão direita.',alt:[{l:'Sem a 5ª',h:[['d',0]],only120:1,tip:'Só o botão diminuto: mais fácil, sem a ♭5.'},{l:'Completo, 1 botão',h:[['d',6]],only120:1,tip:'Diminuto da ♭5 (G♭° sobre C): um dedo só, mas longe do baixo.'}]},
+{n:'m11',l:'m11',t:'m',h:[['m',0],['M',-2]],tip:'Menor + maior um tom abaixo (Cm + B♭).'},
+{n:'11',l:'11 (sem 3ª)',t:'M',h:[['m',1],['M',-2]],tip:'Menor da 5ª + maior um tom abaixo (Gm + B♭ sobre C).'},
+{n:'m13',l:'m13',t:'m',h:[['M',-3],['m',2]],tip:'Maior da ♭3 + menor um tom acima (E♭ + Dm sobre C). Abertura grande: vá devagar.'},
+{n:'7(♯5)',l:'7(♯5)',t:'M',f5:'a',h:[['7',0]],tip:'Botão de 7ª, com a ♯5 na mão direita. Funciona porque o botão de 7ª não tem a 5ª.'},
+{n:'9(♯5)',l:'9(♯5)',t:'M',f5:'a',h:[['7',0],['7',4]],tip:'Duas sétimas (C7 + E7 sobre C): a segunda traz a ♯5 e a 9ª.'}
 ];
+const ORD=[0,1,2,3,4,5,6,7,8,16,9,10,11,12,13,14,15,17,18,19,20,21];
 const SC=[
 {l:'Maior',s:[0,2,4,5,7,9,11],tip:'Uma caixa de 4 colunas (IV, I, V, II) nas duas fileiras de baixo. Igual em todos os tons.'},
 {l:'Menor natural',s:[0,2,3,5,7,8,10],tip:'Mesmas notas da relativa maior. Aqui fica quase toda na fileira da fundamental.'},
@@ -196,9 +210,9 @@ const SC=[
 ];
 
 const STC=[
-['Ritmo de marcha: baixo e acorde, alternando fundamental e 5ª (em Dó: C, G).','Troque a 5ª pelo contrabaixo (E) para variar sem sair do acorde.','Percorra o ciclo C → G → D → A sem olhar: a mão desce uma casa por acorde.'],
+['Ritmo de marcha: baixo e acorde, alternando fundamental e 5ª (em Dó: C, G).','Troque a 5ª pelo contrabaixo (E) para variar sem sair do acorde.','Percorra o ciclo C → G → D → A sem olhar: a mão sobe uma casa por acorde, em direção ao queixo.'],
 ['Mesmo ritmo do maior: o botão menor fica uma fileira para fora.','Pratique as relativas: C → Am, G → Em (a mão anda 3 casas).','Alterne maior e menor do mesmo tom para gravar a distância de uma fileira.'],
-['Encadeie V7 → I: G7 → C, D7 → G (a mão sobe uma casa).','Faça o baixo caminhar antes de resolver: G – B (contrabaixo) – D – G7 → C.','O botão costuma vir sem a 5ª: quem dá o peso é o baixo.'],
+['Encadeie V7 → I: G7 → C, D7 → G (a mão desce uma casa).','Faça o baixo caminhar antes de resolver: G – B (contrabaixo) – D – G7 → C.','O botão costuma vir sem a 5ª: quem dá o peso é o baixo.'],
 ['Formato: baixo + menor 4 casas para os sustenidos. Decore o desenho, não as notas.','Toque C → C7M → C6 → C7M e ouça a cor de cada um.','Use em finais de hino: C7M antes do C final.'],
 ['Formato: baixo + menor 3 casas para os sustenidos (a relativa).','Movimento de pad: C → C6 → C7M → C6, sem mexer o baixo.','Bom para finais suaves e acompanhamento de corredor.'],
 ['Formato: baixo + maior 3 casas para os bemóis.','II–V–I: Dm7 → G7 → C7M. Repita em G e em F.','Depois faça o II–V–I com o baixo na 3ª nos acordes maiores.'],
@@ -211,13 +225,19 @@ const STC=[
 ['Baixo + maior uma casa para os sustenidos (G sobre C).','Som aberto: bom para introduções e pads de louvor.'],
 ['No 120: 7ª + diminuto da 3ª. No 80: 7ª, com a ♭9 na mão direita.','Use no V antes de resolver em menor: E7(♭9) → Am.'],
 ['Formato: maior 2 casas para os bemóis sobre o baixo.','Toque F9sus → F7 e ouça a resolução do sus.'],
-['Use no V antes de resolver: C13 → F7M.','Se pesar no som, tire o menor: fica só C7.']
+['Use no V antes de resolver: C13 → F7M.','Se pesar no som, tire o menor: fica só C7.'],
+['Acorde de passagem: C → C♯°7 → Dm.','Compare as três formações e escolha a que a mão encontra sem olhar.','Qualquer nota do °7 pode ser a fundamental: C°7, E♭°7, G♭°7 e A°7 têm as mesmas notas.'],
+['Alterne Cm → Cm11: entra um botão só.','Bom para introduções lentas em tom menor.'],
+['Toque C11 → C7 → F: a 4ª desce para a 3ª.','Cor de sus, parecida com o 9sus, mas mais cheia.'],
+['Monte primeiro Cm7 e só depois acrescente o Dm.','Se pesar, volte ao Cm9.'],
+['A ♯5 (G♯ em Dó) fica na mão direita; no baixo, ela é o contrabaixo da casa de E.','Resolve muito bem uma quinta abaixo: C7(♯5) → F.'],
+['Toque C9(♯5) → F e ouça a ♯5 subir meio tom.','São 4 casas entre os dois botões: treine o salto parado antes de usar.']
 ];
 const STS=[
-['Metrônomo a 60, uma nota por tempo, subindo e descendo a caixa.','Dedos: 4 na fundamental, 3 no contrabaixo, sem olhar para a mão.','Mude de tom pelo ciclo: em G a caixa só desce uma casa.','Aplique: ligue dois acordes com notas da escala no baixo (C – D – E → F).'],
+['Metrônomo a 60, uma nota por tempo, subindo e descendo a caixa.','Siga os dedos em amarelo: nunca o mesmo dedo em dois botões seguidos. Sem olhar para a mão.','Mude de tom pelo ciclo: em G a caixa só sobe uma casa.','Aplique: ligue dois acordes com notas da escala no baixo (C – D – E → F).'],
 ['Pense na relativa maior: as mesmas notas.','Treine em Am, Em e Dm, os tons menores mais comuns nos hinos.'],
 ['A sensível vem do contrabaixo: é o salto que dá a cor.','Use no V–i: E – G♯ – A.'],
-['O desenho é um triângulo pequeno: fundamental, contrabaixo ao lado e a 5ª uma casa abaixo.','Use na valsa: C – E – G no lugar de repetir o C.','Leve pelo ciclo C, G, D, F: o triângulo só muda de lugar.'],
+['O desenho é um triângulo pequeno: fundamental, contrabaixo ao lado e a 5ª uma casa acima.','Use na valsa: C – E – G no lugar de repetir o C.','Leve pelo ciclo C, G, D, F: o triângulo só muda de lugar.'],
 ['A ♭3 sai da fileira da fundamental, 3 casas para os bemóis.','Em Am: A – C – E, ótimo para hinos em tom menor.'],
 ['Fundamental – 3ª – 5ª – ♭7: o baixo caminha sozinho até o próximo acorde.','Em G7 → C: G – B – D – F e resolve no C.'],
 ['A ♭7 fica 2 casas para os bemóis, na fileira da fundamental.','Toque sobre o ritmo de baião: baixo, pausa, contrabaixo.','Use para ligar I e IV no forró (C – B♭ – A – F).'],
@@ -227,39 +247,98 @@ const STS=[
 ['Pentatônica menor + a ♭5, que vem do contrabaixo.','Use como passagem no baixo: C – E♭ – E – G (em Dó).'],
 ['Comece com trechos de 3 notas: C – C♯ – D.','Desça também, invertendo o zigue-zague.','Aplique entre acordes vizinhos: C – C♯ – Dm.']
 ];
-const st={mode:'acordes',size:'80',key:0,ch:3,sc:0,inv:'1',song:0,lvl:2,sec:-1,tbpm:0,harm:1,bmode:2,pat:4,hide:false,loop:-1};
+const st={mode:'acordes',size:'80',key:0,ch:3,sc:0,inv:'1',song:0,lvl:2,sec:-1,tbpm:0,harm:1,bmode:2,pat:4,hide:false,loop:-1,va:0,up:'1',cad:2,cyc:false};
 try{Object.assign(st,JSON.parse(localStorage.getItem('strad')||'{}'))}catch(e){}
 const save=()=>{try{localStorage.setItem('strad',JSON.stringify(st))}catch(e){}};
 const $=id=>document.getElementById(id);
-let TR=null;
-const R=()=>TR!==null?TR:KEYS[st.key][1];
-const sharp=()=>st.mode!=='temas'&&R()>=1&&R()<=6;
+let TR=null,SHIFT=0,CUT=false;
+const isCad=()=>st.mode==='cadencias',isPlay=()=>st.mode==='temas'||isCad();
+const R=()=>TR!==null?TR:KEYS[st.key][1]+SHIFT;
+const sharp=()=>{if(st.mode==='temas')return false;const k=KEYS[st.key][1]-(isCad()&&CADS[st.cad].m?3:0);return k>=1&&k<=6};
 const has120=()=>st.size==='120';
+// Colunas reais, em quintas a partir de Dó: 80 = C♭..G♯, 120 = B♭♭..A♯
+const LIM=()=>has120()?[-9,10]:[-7,8];
+const fits=(pos,f)=>{const [l,u]=LIM();return pos.every(p=>f+p[1]>=l&&f+p[1]<=u)};
+const placeF=(pos,f)=>[f,f-12,f+12].find(x=>fits(pos,x));
+// Grafia pela quinta: letra certa para cada grau (Gm = G B♭ D, não A♯)
+const IV5=[0,-5,2,-3,4,-1,-6,1,-4,3,-2,5];
+const spellF=f=>{const a=Math.floor((f+1)/7);return 'FCGDAEB'[((f+1)%7+7)%7]+(a>0?'♯'.repeat(a):'♭'.repeat(-a))};
+const nameF=s=>'FCGDAEB'.indexOf(s[0])-1+(s[1]==='#'?7:s[1]==='b'?-7:0);
+const spell=(f,iv,ov)=>{const x=f+(ov&&ov[iv]!==undefined?ov[iv]:IV5[iv]);return x<-8||x>12?pretty(nm(x,f>0)):spellF(x)};
 
 function norm(o){while(o<-4)o+=12;while(o>7)o-=12;return o}
 function cands(semi){const o=norm((7*semi)%12);return [['f',o],['cb',norm(o-4)]]}
-function scalePos(){
+function candsIn(semi,f){const [l,u]=LIM();return cands(semi).flatMap(([r,o])=>[o,o-12,o+12].map(x=>[r,x])).filter(([,o])=>f+o>=l&&f+o<=u)}
+function scaleAt(f,wide){
   const S=SC[st.sc],out=[];let prev=0;
-  const seq=S.s.concat(S.chrom?[12]:[12]);
-  seq.forEach((s,i)=>{
-    const c=cands(s%12);
-    const sc=c.map(([r,o])=>S.chrom?Math.abs(o-prev)+(r==='cb'?.1:0):Math.abs(o)+(r==='cb'?.5:0));
-    const k=sc[0]<=sc[1]?0:1;
-    const pick=s===12?out[0].slice(0,2):c[k];
-    out.push([pick[0],pick[1],i+1]);prev=pick[1];
+  S.s.concat([12]).forEach((s,i)=>{
+    if(s===12){out.push([out[0][0],out[0][1],i+1]);return}
+    const c=wide?candsIn(s%12,f):cands(s%12);
+    const cost=([r,o])=>S.chrom?Math.abs(o-prev)+(r==='cb'?.1:0):Math.abs(o)+(r==='cb'?.5:0);
+    const k=c.reduce((m,x)=>cost(x)<cost(m)?x:m);
+    out.push([k[0],k[1],i+1]);prev=k[1];
   });
   return out;
 }
+function scalePos(){
+  const k=KEYS[st.key][1];
+  for(const s of [0,-12,12]){const [l,u]=LIM();if(k+s<l||k+s>u)continue;const p=scaleAt(k+s);if(fits(p,k+s)){SHIFT=s;return p}}
+  SHIFT=0;return scaleAt(k,true);
+}
+const altsOf=C=>(C.alt||[]).filter(a=>has120()||!a.only120);
+function shape(C,va){const a=va?altsOf(C)[va-1]:null;if(a)return {h:a.h,tip:a.tip};return {h:!has120()&&C.h80?C.h80:C.h,tip:!has120()&&C.tip80?C.tip80:C.tip}}
+function invBass(C,inv){
+  if(inv==='3')return C.t==='M'?['cb',0]:['f',-3];
+  if(inv==='5')return C.f5==='d'?['cb',2]:C.f5==='a'?['cb',4]:['f',1];
+  if(inv==='7')return C.s==='M'?['cb',1]:C.s==='6'?['f',3]:['f',-2];
+  return ['f',0];
+}
 function chordPos(){
-  const C=CH[st.ch];
-  let h=(!has120()&&C.h80)?C.h80:C.h;
-  let b=['f',0];
-  if(st.inv==='3')b=C.t==='M'?['cb',0]:['f',-3];
-  if(st.inv==='5')b=C.f5==='d'?['cb',2]:['f',1];
-  return [b,...h];
+  const C=CH[st.ch],pos=[invBass(C,st.inv),...shape(C,st.va).h],k=KEYS[st.key][1];
+  const f=placeF(pos,k);CUT=false;
+  if(f!==undefined){SHIFT=f-k;return pos}
+  // Não cabe inteiro: procura o mesmo baixo na outra fileira e, em último caso, deixa de fora o botão que não existe
+  const g=placeF(pos.slice(1),k),q=g===undefined?k:g;SHIFT=q-k;
+  const semi=(7*pos[0][1]+(pos[0][0]==='cb'?4:0)+120)%12;
+  const b=candsIn(semi,q).reduce((m,x)=>Math.abs(x[1])<Math.abs(m[1])?x:m);
+  const hs=pos.slice(1).filter(p=>fits([p],q));CUT=hs.length<pos.length-1;
+  return [b,...hs];
 }
 function pcs(r,o){return ROWDEF[r].map(x=>(pcOf(R()+o)+x)%12)}
-function pcName(p){for(let f=-5;f<=6;f++)if(pcOf(f)===p)return nm(f,sharp())}
+// Cifra barroca da inversão, só para tríades e tétrades simples
+function figured(i,inv){const tri=[0,1,8].includes(i),sev=[2,3,5,7,16].includes(i);if(!tri&&!sev||inv==='1')return '';
+  return inv==='7'?'4/2':tri?{3:'6',5:'6/4'}[inv]:{3:'6/5',5:'4/3'}[inv]}
+
+// Dedilhado: o indicador (2) fica do lado do queixo e o mínimo (5) do lado do chão.
+// Os dedos do acorde ficam reservados; o baixo usa os outros e não repete dedo em botões diferentes.
+function fingering(bass,chord){
+  const F=[2,3,4,5],cs=[];
+  if(!chord.length)cs.push([]);
+  else if(chord.length===1)F.forEach(a=>cs.push([a]));
+  else F.forEach(a=>F.forEach(b=>{if(a!==b)cs.push([a,b])}));
+  const cross=(o1,f1,o2,f2)=>(o1-o2)*(f2-f1)<0?1+Math.abs(o1-o2)*.15:0;
+  const pref={2:.35,3:.1,4:0,5:.3};let best=null;
+  cs.forEach(cf=>{
+    let c0=cf.includes(5)?.5:0;
+    if(cf.length===2){const [x,y]=chord;c0+=x[1]===y[1]?0:cross(x[1],cf[0],y[1],cf[1])*2;c0+=(cf[0]+cf[1]-5)*.06}
+    if(cf.length===1)c0+=Math.abs(cf[0]-(chord[0][0]==='M'?3:2))*.05;
+    const free=F.filter(x=>!cf.includes(x));let prev=null;
+    bass.forEach((p,i)=>{
+      const cur=free.map(f=>{
+        const own=pref[f]+chord.reduce((a,c,j)=>a+cross(p[1],f,c[1],cf[j]),0);
+        if(!prev)return {c:c0+own,s:[f]};
+        let m=null;prev.forEach((q,qi)=>{const g=free[qi],b=bass[i-1],same=b[0]===p[0]&&b[1]===p[1];
+          if(same!==(g===f))return;
+          const t=same?0:cross(b[1],g,p[1],f)+Math.abs((g-f)-Math.max(-3,Math.min(3,p[1]-b[1])))*.12;
+          if(q&&(!m||q.c+t<m.c))m={c:q.c+t,s:q.s}});
+        return m&&{c:m.c+own,s:[...m.s,f]};
+      });prev=cur;
+    });
+    (prev||[]).forEach(q=>{if(q&&(!best||q.c<best.c-1e-9))best={c:q.c,bass:q.s,chord:cf}});
+  });
+  return best;
+}
+const withF=(bass,chord)=>{const g=fingering(bass,chord);return [...bass.map((p,i)=>[p[0],p[1],p[2]||0,g.bass[i]]),...chord.map((p,i)=>[p[0],p[1],0,g.chord[i]])]};
 
 const rows=()=>has120()?['cb','f','M','m','7','d']:['cb','f','M','m','7'];
 const RL={cb:'Contra',f:'Fund.',M:'Maior',m:'Menor',7:'7ª',d:'Dim'};
@@ -268,16 +347,21 @@ function lab(r,o){const f=R()+o,n=pretty(nm(f,sharp()));
   if(r==='f'||r==='M')return n;if(r==='m')return n+'m';if(r==='7')return n+'7';return n+'°';}
 function esc(s){return String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';')}
 
-let LASTHL=[];
+let LASTHL=[],NEXT=[];
 function draw(hl){
   const rs=rows(),W=56,X0=46,Y0=46,H=44;
-  const w=X0+rs.length*W+10,ht=Y0+12*H+4;
+  const w=X0+rs.length*W+10,[LO,HI]=LIM(),up=st.up==='1';
+  let a=R()-4,b=R()+7;[...hl,...NEXT].forEach(p=>{a=Math.min(a,R()+p[1]);b=Math.max(b,R()+p[1])});
+  if(a<LO){b=Math.min(HI,b+LO-a);a=LO}if(b>HI){a=Math.max(LO,a-(b-HI));b=HI}
+  const n=b-a+1,ht=Y0+n*H+4;
+  $('legDir').textContent=up?'Para cima = queixo = sustenidos':'Para baixo = queixo = sustenidos';$('legNext').hidden=!isCad();
   const svg=$('grid');svg.setAttribute('viewBox',`0 0 ${w} ${ht}`);
   LASTHL=hl;const hid=st.mode==='temas'&&st.hide&&!REVEAL;const map={},fm={};if(!hid)hl.forEach(a=>{const k=a[0]+a[1];(map[k]=map[k]||[]).push(a[2]);if(a[3]&&!fm[k])fm[k]=a[3]});
   let s='';
   rs.forEach((r,j)=>s+=`<text x="${X0+j*W+W/2}" y="22" text-anchor="middle" font-size="12" fill="var(--pMut)" font-family="Inter">${RL[r]}</text>`);
-  for(let i=0;i<12;i++){
-    const o=i-4,y=Y0+i*H+H/2;
+  const nx=new Set(hid?[]:NEXT.map(p=>p[0]+p[1]));
+  for(let i=0;i<n;i++){
+    const o=(up?b-i:a+i)-R(),y=Y0+i*H+H/2;
     if(o===0)s+=`<rect x="${X0-4}" y="${y-H/2+2}" width="${rs.length*W+8}" height="${H-4}" rx="10" fill="var(--band)"/>`;
     rs.forEach((r,j)=>{
       const cx=X0+j*W+W/2,k=r+o,on=map[k],bass=r==='cb'||r==='f';
@@ -286,18 +370,25 @@ function draw(hl){
       if(r==='f'&&pcOf(R()+o)===0)s+=`<circle cx="${cx}" cy="${y}" r="22" fill="none" stroke="var(--pMut)" stroke-dasharray="3 3"/>`;
       const L=lab(r,o);
       s+=`<text x="${cx}" y="${y}" text-anchor="middle" dominant-baseline="central" font-size="${L.length>3?11:13}" font-weight="${on?700:500}" fill="${on?'#fff':'var(--btnInk)'}" font-family="Inter">${esc(L)}</text>`;
+      if(nx.has(k))s+=`<circle cx="${cx}" cy="${y}" r="21" fill="none" stroke="#f5c542" stroke-width="2"/>`;
       if(on&&on.some(Boolean))s+=`<text x="${cx+20}" y="${y-16}" text-anchor="middle" font-size="12" font-weight="800" fill="var(--pInk)" font-family="Inter">${on.filter(Boolean).join('·')}</text>`;
       if(fm[k])s+=`<circle cx="${cx-17}" cy="${y+15}" r="8" fill="#f5c542"/><text x="${cx-17}" y="${y+15}" text-anchor="middle" dominant-baseline="central" font-size="11" font-weight="800" fill="#141418" font-family="Inter">${fm[k]}</text>`;
     });
     if(o===0)s+=`<text x="6" y="${y}" dominant-baseline="central" font-size="12" fill="var(--pMut)" font-family="Inter">tom</text>`;
   }
+  const edge=(y,t)=>`<line x1="${X0}" x2="${X0+rs.length*W}" y1="${y}" y2="${y}" stroke="var(--pMut)" stroke-width="2"/><text x="6" y="${t}" font-size="11" fill="var(--pMut)" font-family="Inter">fim</text>`;
+  if(up?b===HI:a===LO)s+=edge(Y0-4,Y0);if(up?a===LO:b===HI)s+=edge(Y0+n*H+2,Y0+n*H);
   svg.innerHTML=s;
 }
 
 let cur=[];
+function drawKeys(){$('keys').innerHTML=KEYS.map((k,i)=>`<button class="chip" data-i="${i}" aria-pressed="${i===st.key}">${pretty(k[0])}</button>`).join('');}
 function render(){
-  const tm=st.mode==='temas';
-  ['keyBox','typeBox'].forEach(i=>$(i).hidden=tm);$('temaBox').hidden=!tm;$('bars').hidden=!tm;
+  const tm=isPlay(),cad=isCad();SHIFT=0;NEXT=[];
+  $('keyBox').hidden=st.mode==='temas';$('typeBox').hidden=tm;$('varBox').hidden=true;$('pathBox').hidden=!cad;
+  ['songBox','harmBox','secBox','transBox'].forEach(i=>$(i).style.display=cad?'none':'');['cadBox','cycBox'].forEach(i=>$(i).style.display=cad?'':'none');
+  [...$('view').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===st.up));
+  drawKeys();$('temaBox').hidden=!tm;$('bars').hidden=!tm;
   if(tm){$('invBox').style.display='none';[...$('mode').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===st.mode));[...$('size').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===st.size));renderTemas();save();return}
   TR=null;$('studyTitle').textContent='Como estudar';
   $('invBox').style.display=st.mode==='acordes'?'':'none';
@@ -305,31 +396,36 @@ function render(){
   [...$('mode').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===st.mode));
   [...$('size').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===st.size));
   [...$('inv').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===st.inv));
-  $('keys').innerHTML=KEYS.map((k,i)=>`<button class="chip" data-i="${i}" aria-pressed="${i===st.key}">${pretty(k[0])}</button>`).join('');
-  const list=st.mode==='acordes'?CH.map(c=>c.l):SC.map(c=>c.l);
+  {const C=CH[st.ch],al=altsOf(C);if(st.va>al.length)st.va=0;
+  $('inv').lastElementChild.textContent=C.s==='6'?'6ª':'7ª';
+  if(st.mode==='acordes'&&al.length){$('varBox').hidden=false;$('vars').innerHTML=['Padrão',...al.map(a=>a.l)].map((l,i)=>`<button class="chip" data-i="${i}" aria-pressed="${i===st.va}">${esc(l)}</button>`).join('')}}
+  const list=st.mode==='acordes'?ORD.map(i=>[i,CH[i].l]):SC.map((c,i)=>[i,c.l]);
   const sel=st.mode==='acordes'?st.ch:st.sc;
-  $('types').innerHTML=list.map((l,i)=>`<button class="chip" data-i="${i}" aria-pressed="${i===sel}">${esc(l)}</button>`).join('');
-  const root=pretty(nm(R(),sharp()));
+  $('types').innerHTML=list.map(([i,l])=>`<button class="chip" data-i="${i}" aria-pressed="${i===sel}">${esc(l)}</button>`).join('');
+  const kf=KEYS[st.key][1],root=pretty(KEYS[st.key][0]);
   if(st.mode==='acordes'){
     const C=CH[st.ch];cur=chordPos();
     const bassPc=pcs(cur[0][0],cur[0][1])[0];
     const set=[bassPc];cur.slice(1).forEach(([r,o])=>pcs(r,o).forEach(p=>{if(!set.includes(p))set.push(p)}));
-    let name=root+C.n;if(st.inv!=='1')name+='/'+pretty(pcName(bassPc));
+    let name=root+C.n;const sp=p=>spell(kf,(p-pcOf(kf)+12)%12,C.f5==='a'?{8:8}:null);if(st.inv!=='1')name+='/'+sp(bassPc);
     $('name').textContent=name;
-    $('notes').textContent=set.map(p=>pretty(pcName(p))).join('  ');
-    $('tip').textContent=(!has120()&&C.tip80)?C.tip80:C.tip;
-    draw(cur.map(a=>[a[0],a[1]]));
+    $('notes').textContent=set.map(sp).join('  ');
+    const fg=figured(st.ch,st.inv);
+    $('tip').textContent=shape(C,st.va).tip+(fg?' Na cifra barroca: '+fg+'.':'')+edgeTip();
+    draw(withF([cur[0]],cur.slice(1)));
     $('study').innerHTML=STC[st.ch].map(t=>`<li>${esc(t)}</li>`).join('');
   }else{
     const S=SC[st.sc];cur=scalePos();
     $('name').textContent=root+' '+S.l.toLowerCase();
-    $('notes').textContent=cur.slice(0,-1).map(([r,o])=>pretty(pcName(pcs(r,o)[0]))).join('  ');
-    $('tip').textContent=S.tip+' Os números mostram a ordem.';
-    draw(cur);
+    $('notes').textContent=S.s.map(s=>S.chrom?pretty(nm(kf+IV5[s],sharp())):spell(kf,s,S.l==='Nordestina'?{6:6}:null)).join('  ');
+    $('tip').textContent=S.tip+' Número branco = ordem, amarelo = dedo sugerido.'+edgeTip();
+    draw(withF(cur,[]));
     $('study').innerHTML=STS[st.sc].map(t=>`<li>${esc(t)}</li>`).join('');
   }
   save();
 }
+
+const edgeTip=()=>CUT&&st.mode==='acordes'?' Atenção: no '+st.size+' baixos um botão deste acorde passa do fim do teclado. Complete com a mão direita.':SHIFT?' No '+st.size+' baixos o teclado acaba antes: toque na outra ponta, onde o painel mostra.':'';
 
 let ac;
 function tone(freq,t,dur,g=.18){
@@ -405,18 +501,46 @@ const SONGS=[
 ];
 SONGS[9].jz=SONGS[9].secs;
 const NF={C:0,G:1,D:2,A:3,E:4,B:5,'F#':6,Gb:6,'C#':-5,Db:-5,'G#':-4,Ab:-4,'D#':-3,Eb:-3,'A#':-2,Bb:-2,F:-1};
-const QI={'':0,m:1,'7':2,'7M':3,'6':4,m7:5,m6:6,m7b5:7,dim:8,'9':9,m9:10,'7M9':11,'7b9':13,sus9:14,'13':15};
+const QI={'':0,m:1,'7':2,'7M':3,'6':4,m7:5,m6:6,m7b5:7,dim:16,'9':9,m9:10,'7M9':11,'7b9':13,sus9:14,'13':15};
 const LV=[null,
  {'':'',m:'m','7':'7','7M':'7M','6':'6',m6:'m6',m7:'m7',m7b5:'m7b5',dim:'dim','9':'7',m9:'m7','7M9':'7M','7b9':'7','13':'7',sus9:'sus9',add9:'','7#11':'7'},
  {add9:'','7#11':'9'}];
+// Cadências escritas em Dó; a transposição é feita em quintas
+const CADS=[
+{t:'V – I',g:'Perfeita',s:'C|G7|C|C',j:'C7M|G13|C7M9|C6',tip:'A mais forte de todas: fecha a estrofe. A mão sobe uma casa e volta.'},
+{t:'IV – V – I',g:'Perfeita',s:'C|F|G7|C',j:'C7M|F7M9|G13|C7M9',tip:'O caminho da maioria dos hinos. As três colunas são vizinhas: F, C, G.'},
+{t:'II – V – I',g:'Perfeita',s:'Dm7|G7|C|C',j:'Dm9|G13|C7M9|C6',tip:'A mão desce uma casa por acorde: D, G, C.'},
+{t:'IV – I',g:'Plagal',s:'C|F|C|C',j:'C7M|F7M9|C7M9|C6',tip:'O "Amém" do hinário. Uma casa para baixo e volta.'},
+{t:'IV – IVm – I',g:'Plagal',s:'C|F:2 Fm:2|C|C',j:'C7M9|F7M:2 Fm6:2|C7M9|C6',tip:'Plagal com o IV menor: a 3ª desce meio tom antes de resolver.'},
+{t:'V – IV – I',g:'Plagal',s:'C|G|F|C',j:'C7M|Gsus9|F7M9|C7M9',tip:'Evita a sensível: resolve mais macio, com cor de gospel e folk.'},
+{t:'V – VI',g:'De engano',s:'C|G7|Am|Am',j:'C7M|G7b9|Am9|Am7',tip:'O ouvido espera C e vem Am. Serve para repetir o último verso.'},
+{t:'II – V – VI',g:'De engano',s:'Dm7|G7|Am|Am',j:'Dm9|G13|Am9|Am7',tip:'Prepara como final e desvia. Depois repita com II – V – I para fechar.'},
+{t:'Baixo ligado',g:'Inversões',s:'C:2 C/E:2|F:2 G7/F:2|C/E:2 G7/D:2|C',j:'C7M:2 C/E:2|F7M:2 G7/F:2|C/E:2 G7/D:2|C6',tip:'O baixo anda por grau: C, E, F, F, E, D, C. Bom para hino lento. Use o baixo em Fundamental.'},
+{t:'II – V – I menor',g:'Menor',m:1,s:'Dm7b5|G7|Cm|Cm',j:'Dm7b5|G7b9|Cm9|Cm6',tip:'Mesmo caminho do maior; muda a cor dos botões.'}
+];
+const KN={C:'Dó',Db:'Ré♭',D:'Ré',Eb:'Mi♭',E:'Mi',F:'Fá','F#':'Fá♯',G:'Sol',Ab:'Lá♭',A:'Lá',Bb:'Si♭',B:'Si'};
+function cadSong(){
+  const C=CADS[st.cad],k=KEYS[st.key][1];
+  const ascii=f=>spellF(f).replace('♯','#').replace('♭','b');
+  const tr=(x,d)=>x.replace(/(^|[| /])([A-G]b?)/g,(m,p,n)=>p+ascii(nameF(n)+d));
+  const build=d=>{const map={};[C.s,C.j].join('|').split(/[| /]/).forEach(w=>{const m=w.match(/^[A-G]b?/);if(m)map[ascii(nameF(m[0])+k)]=nameF(m[0])+k+d});
+    return {t:C.t,k:KN[KEYS[st.key][0]]+(C.m?' menor':' maior'),sty:'balada',bpm0:60,bpm1:100,tip:C.tip,fmap:map,end:d,secs:[[C.g+': '+C.t,tr(C.s,k)]],jz:[[C.g+': '+C.t,tr(C.j,k)]]}};
+  const all=S=>parseSecs(st.lvl===1?S.secs:S.jz).flatMap(s=>s.bars.flat());
+  // Usa a ponta do teclado em que mais acordes cabem; songData simplifica os que sobrarem
+  const miss=S=>all(S).reduce((n,t)=>{t.f=S.fmap[t.root];return n+(fits(chordRaw(t).pos,t.f)?0:fits([['f',0]],t.f)?1:10)},0);
+  return [0,-12,12].map(build).map(S=>[miss(S),S]).reduce((m,x)=>x[0]<m[0]?x:m)[1];
+}
+const curSong=()=>isCad()?cadSong():SONGS[st.song];
 const MINQ=['m','m6','m7','m9','m7b5','dim'];
 const prettyC=s=>s.replace(/^([A-G])b/,'$1♭').replace(/^([A-G])#/,'$1♯').replace(/\/([A-G])b/,'/$1♭').replace(/\/([A-G])#/,'/$1♯').replace(/b(\d)/g,'♭$1').replace(/#(\d)/g,'♯$1').replace('dim','°');
 function parseTok(tok){const [s,bt]=tok.split(':');const m=s.match(/^([A-G][b#]?)(.*?)(?:\/([A-G][b#]?))?$/);return {s,root:m[1],q:m[2],bass:m[3]||null,beats:bt?+bt:0}}
 function qualOf(q){const map=LV[st.lvl];let x=(map&&map[q]!==undefined)?map[q]:q;return QI[x]!==undefined?x:''}
+function parseSecs(src){return src.map(([nm,str])=>({nm,bars:str.split('|').filter(b=>b.trim()).map(b=>{const toks=b.trim().split(/\s+/).map(parseTok);const used=toks.reduce((a,t)=>a+t.beats,0),free=toks.filter(t=>!t.beats).length;toks.forEach(t=>{if(!t.beats)t.beats=(4-used)/free});return toks})}))}
 function songData(S){
-  const src=st.harm?S.jz:S.secs;
-  const sd=src.map(([nm,str])=>({nm,bars:str.split('|').filter(b=>b.trim()).map(b=>{const toks=b.trim().split(/\s+/).map(parseTok);const used=toks.reduce((a,t)=>a+t.beats,0),free=toks.filter(t=>!t.beats).length;toks.forEach(t=>{if(!t.beats)t.beats=(4-used)/free});return toks})}));
+  const sd=parseSecs((isCad()?st.lvl===2:st.harm)?S.jz:S.secs);
   const all=sd.flatMap(s=>s.bars.flat());
+  all.forEach(t=>{t.f=S.fmap?S.fmap[t.root]:NF[t.root];
+    if(S.fmap&&!fits(chordRaw(t).pos,t.f)){t.was=t.s;t.q=MINQ.includes(t.q)?'m':/^(7M|6)/.test(t.q)?'':'7';t.s=t.root+t.q+(t.bass?'/'+t.bass:'')}});
   all.forEach((t,i)=>{
     const nx=all[(i+1)%all.length];const nr=pcOf(NF[nx.bass||nx.root]);
     const r=pcOf(NF[t.bass||t.root]),rr=pcOf(NF[t.root]);
@@ -431,31 +555,41 @@ function songData(S){
   });
   return sd;
 }
-function chordOf(t){
-  const f=NF[t.root],q=qualOf(t.q),C=CH[QI[q]];
-  const h=(!has120()&&C.h80)?C.h80:C.h;let b=['f',0];
+function chordRaw(t){
+  const f=t.f,q=qualOf(t.q),C=CH[QI[q]];
+  const h=shape(C,0).h;let b=['f',0];
   if(t.bass){const semi=(pcOf(NF[t.bass])-pcOf(f)+12)%12;const c=cands(semi);b=Math.abs(c[0][1])<=Math.abs(c[1][1])+.5?c[0]:c[1]}
   return {f,q,C,h,b,pos:[b,...h],name:t.root+C.n+(t.bass?'/'+t.bass:'')};
 }
-function walkPos(t,f,w){const rp=pcOf(f);let po=0;return (w||t.walk).map((pc,i)=>{const cs=cands((pc-rp+12)%12);const sc=cs.map(([r,o])=>Math.abs(o-po)+(r==='cb'?.3:0));const c=sc[0]<=sc[1]?cs[0]:cs[1];po=c[1];return [c[0],c[1],i+1]})}
+function chordOf(t){const c=chordRaw(t),f=placeF(c.pos,c.f);if(f!==undefined)c.f=f;return c}
+function walkPos(t,f,w){const rp=pcOf(f);let po=0;return (w||t.walk).map((pc,i)=>{const cost=([r,o])=>Math.abs(o-po)+(r==='cb'?.3:0);const c=candsIn((pc-rp+12)%12,f).reduce((m,x)=>cost(x)<cost(m)?x:m);po=c[1];return [c[0],c[1],i+1]})}
 let SD=null,selTok=null,REVEAL=false;
-function fingerWalk(pos){let pf=0,pk='';return pos.map(([row,o,n])=>{const k=row+o;let f;if(k===pk)f=pf;else if(row==='cb')f=pf===4?5:4;else f=pf===4?3:4;pf=f;pk=k;return [row,o,n,f]})}
-function fingerChord(h){const ord={M:1,m:2,'7':3,d:4};if(h.length===1)return [[h[0][0],h[0][1],0,h[0][0]==='M'?3:2]];return [...h].sort((a,b)=>ord[b[0]]-ord[a[0]]||a[1]-b[1]).map((a,i)=>[a[0],a[1],0,[2,3,4][i]])}
 function showChord(t){
   const c=chordOf(t);TR=c.f;cur=c.pos;selTok=t;
   const bassPc=pcs(cur[0][0],cur[0][1])[0];
   const set=[bassPc];cur.slice(1).forEach(([r,o])=>pcs(r,o).forEach(p=>{if(!set.includes(p))set.push(p)}));
   $('name').textContent=prettyC(c.name);
-  $('notes').textContent=set.map(p=>pretty(pcName(p))).join('  ');
-  let tip=(qualOf(t.q)!==t.q?'Na partitura: '+prettyC(t.s)+'. ':'')+((!has120()&&c.C.tip80)?c.C.tip80:c.C.tip);
+  const sf=nameF(t.root),sp=p=>spell(sf,(p-pcOf(sf)+12)%12);
+  $('notes').textContent=set.map(sp).join('  ');
+  NEXT=[];if(isCad()){const all=SD.flatMap(s=>s.bars.flat()),y=all[(all.indexOf(t)+1)%all.length];if(y.s!==t.s){const d=chordOf(y);NEXT=d.pos.map(p=>[p[0],p[1]+d.f-c.f])}}
+  let tip=(t.was?'No '+st.size+' baixos, '+prettyC(t.was)+' passa do fim do teclado: aqui vai simplificado. ':'')+(qualOf(t.q)!==t.q?'Na partitura: '+prettyC(t.s)+'. ':'')+shape(c.C,0).tip;
   const w=t.walks[st.pat<4?st.pat:(P.loopN||0)%4];
-  if(st.bmode===2){tip+=' Caminhante: '+w.map(p=>pretty(pcName(p))).join(' – ')+'. Número branco = ordem, amarelo = dedo.';draw([...fingerWalk(walkPos(t,c.f,w)),...fingerChord(c.h)])}
-  else draw([[c.b[0],c.b[1],0,4],...fingerChord(c.h)]);
+  if(st.bmode===2){tip+=' Caminhante: '+w.map(sp).join(' – ')+'. Número branco = ordem, amarelo = dedo.';draw(withF(walkPos(t,c.f,w),c.h))}
+  else draw(withF([c.b],c.h));
   $('tip').textContent=tip;
   document.querySelectorAll('#bars .ch').forEach(e=>e.classList.toggle('sel',e._t===t));
 }
-function renderTemas(){
-  const S=SONGS[st.song];SD=songData(S);
+function pathText(){
+  const all=SD.flatMap(s=>s.bars.flat()),out=[];
+  all.forEach((x,i)=>{const y=all[i+1];if(!y||x.s===y.s)return;const a=chordOf(x),b=chordOf(y),d=(b.f+b.b[1])-(a.f+a.b[1]);
+    const n=Math.abs(d),row=a.b[0]===b.b[0]?'':b.b[0]==='cb'?', no contrabaixo':', na fileira da fundamental';
+    out.push(`${prettyC(x.s)} → ${prettyC(y.s)}: o baixo ${d===0?'fica na mesma altura':(d>0?'sobe ':'desce ')+n+(n>1?' casas':' casa')}${row}.`)});
+  return out;
+}
+function renderTemas(keep){
+  const S=curSong();if(!keep)SD=songData(S);
+  $('cads').innerHTML=CADS.map((c,i)=>`<button class="chip" data-i="${i}" aria-pressed="${i===st.cad}">${esc(c.t)}</button>`).join('');
+  $('cyc').checked=!!st.cyc;
   $('songs').innerHTML=SONGS.map((s,i)=>`<button class="chip" data-i="${i}" aria-pressed="${i===st.song}">${i+1}. ${esc(s.t)}</button>`).join('');
   [...$('lvl').children].forEach(b=>b.setAttribute('aria-pressed',+b.dataset.v===st.lvl));
   [...$('harm').children].forEach(b=>b.setAttribute('aria-pressed',+b.dataset.v===st.harm));
@@ -466,17 +600,17 @@ function renderTemas(){
   $('hide').checked=!!st.hide;
   const flat=SD.flatMap((sec,si)=>sec.bars.map((b,bi)=>({b,k:si+'-'+bi})));
   const toks=flat.flatMap((x,bi)=>x.b.map(t=>({t,bi})));const tr=[];
-  toks.forEach((x,i)=>{const y=toks[(i+1)%toks.length];if(x.t.s===y.t.s)return;let d=Math.abs(NF[x.t.root]-NF[y.t.root]);d=Math.min(d,12-d);
+  toks.forEach((x,i)=>{const y=toks[(i+1)%toks.length];if(x.t.s===y.t.s)return;let d=Math.abs(chordOf(x.t).f-chordOf(y.t).f);d=Math.min(d,12-d);
     const c2=chordOf(y.t);d+=(c2.h.length-1)*1.5+(y.t.bass?1:0)+(c2.b[0]==='cb'?.5:0);tr.push({x,y,d,key:x.t.s+'>'+y.t.s})});
   const seen=new Set();TRANS=tr.sort((a,b)=>b.d-a.d).filter(z=>!seen.has(z.key)&&seen.add(z.key)).slice(0,6);
   if(st.loop>=flat.length)st.loop=-1;
   $('trans').innerHTML=`<button class="chip" data-i="-1" aria-pressed="${st.loop<0}">Tema inteiro</button>`+TRANS.map((z,i)=>`<button class="chip" data-i="${z.x.bi}" aria-pressed="${st.loop===z.x.bi}">${esc(prettyC(z.x.t.s))} → ${esc(prettyC(z.y.t.s))} <small>c.${z.x.bi+1}</small></button>`).join('');
-  $('tinfo').textContent=`${S.k} · ${S.sty} · comece em ${S.bpm0} bpm, alvo ${S.bpm1} bpm`;
+  $('tinfo').textContent=`${S.k} · ${isCad()?'4/4':S.sty} · comece em ${S.bpm0} bpm, alvo ${S.bpm1} bpm`;
   const bars=$('bars');bars.innerHTML='';let n=0;
   SD.forEach((sec,si)=>{
     const h=document.createElement('p');h.className='slab';h.textContent=sec.nm;bars.appendChild(h);
     const g=document.createElement('div');g.className='bgrid';
-    sec.bars.forEach((bar,bi)=>{n++;const d=document.createElement('div');d.className='bar';d.dataset.k=si+'-'+bi;
+    sec.bars.forEach((bar,bi)=>{n++;const d=document.createElement('div');d.className='meas';d.dataset.k=si+'-'+bi;
       const num=document.createElement('i');num.textContent=n;d.appendChild(num);
       bar.forEach(t=>{const b=document.createElement('button');b.className='ch';b.style.flex=t.beats;b.textContent=prettyC(t.s);b._t=t;b.onclick=()=>showChord(t);d.appendChild(b)});
       g.appendChild(d)});
@@ -489,6 +623,10 @@ function renderTemas(){
     'Harmonia Jazz + voicing Rico: 9ªs, 13ªs, Am6, clichês de linha (Am – Am/G – F♯m7(♭5)) e substitutos de trítono.',
     `Ligue "+5 bpm a cada volta" e suba até ${S.bpm1} bpm. Só acelere quando o caminhante estiver limpo.`,
     S.tip].map(t=>`<li>${esc(t)}</li>`).join('');
+  if(isCad()){
+    $('path').innerHTML=pathText().map(t=>`<li>${esc(t)}</li>`).join('');
+    $('study').innerHTML=[S.tip,'Sem som: toque a sequência olhando o painel. O contorno amarelo é o próximo acorde.',`Com metrônomo a ${S.bpm0} bpm, baixo em Fundamental, até sair 3 vezes seguidas sem erro.`,'Ligue "Esconder botões" e repita. Errou 3 vezes seguidas, volte a olhar.','Ligue "Mudar de tom a cada volta": o site anda pelo ciclo C → G → D e o desenho da mão é quase sempre o mesmo.','Troque para Rico e compare a cor. Depois use a cadência no fim de um hino.'].map(t=>`<li>${esc(t)}</li>`).join('');
+  }
   $('studyTitle').textContent='Roteiro de estudo';
   $('bpm').value=P.bpm;$('bpmv').textContent=P.bpm;
   const first=SD[0].bars[0][0];
@@ -496,19 +634,22 @@ function renderTemas(){
 }
 const P={on:false,bpm:60,timer:null,q:[],raf:0,loopN:0};let TRANS=[];
 if(!SONGS[st.song])st.song=0;
+if(!CADS[st.cad])st.cad=0;if(!CH[st.ch])st.ch=0;
 P.bpm=st.tbpm||SONGS[st.song].bpm0;
 const saveB=()=>{st.tbpm=P.bpm;save()};
-function seqBars(){if(st.loop>=0){const flat=SD.flatMap((s,si)=>s.bars.map((b,bi)=>({b,k:si+'-'+bi})));return [flat[st.loop],flat[(st.loop+1)%flat.length]]}return (st.sec<0?SD:[SD[st.sec]]).flatMap((s,si0)=>{const si=st.sec<0?si0:st.sec;return s.bars.map((b,bi)=>({b,k:si+'-'+bi}))})}
+function seqBars(){if(isCad())return SD.flatMap((s,si)=>s.bars.map((b,bi)=>({b,k:si+'-'+bi})));if(st.loop>=0){const flat=SD.flatMap((s,si)=>s.bars.map((b,bi)=>({b,k:si+'-'+bi})));return [flat[st.loop],flat[(st.loop+1)%flat.length]]}return (st.sec<0?SD:[SD[st.sec]]).flatMap((s,si0)=>{const si=st.sec<0?si0:st.sec;return s.bars.map((b,bi)=>({b,k:si+'-'+bi}))})}
 function click(t,acc){const o=ac.createOscillator(),v=ac.createGain();o.frequency.value=acc?1600:1100;v.gain.setValueAtTime(acc?.22:.12,t);v.gain.exponentialRampToValueAtTime(.001,t+.05);o.connect(v);v.connect(ac.destination);o.start(t);o.stop(t+.06)}
 async function startPlay(){
   try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume();}catch(e){return}
   const btn=$('tplay');btn.textContent='Carregando…';
   const sf=await loadSF();
-  const seq=seqBars(),S=SONGS[st.song];
-  const plan=seq.map(({b,k})=>{let beat=0;return {k,ch:b.map(t=>{const c=chordOf(t);TR=c.f;const bp=pcs(c.pos[0][0],c.pos[0][1])[0];
+  const S=curSong();
+  const mkPlan=()=>seqBars().map(({b,k})=>{let beat=0;return {k,ch:b.map(t=>{const c=chordOf(t);TR=c.f;const bp=pcs(c.pos[0][0],c.pos[0][1])[0];
     const set=[];c.pos.slice(1).forEach(([r,o])=>pcs(r,o).forEach(p=>{if(!set.includes(p))set.push(p)}));
     const o={t,from:beat,to:beat+t.beats,bp,fifth:t.fifth,walks:t.walks,set};beat+=t.beats;return o})}});
+  let plan=mkPlan();
   const names=new Set();plan.forEach(p=>p.ch.forEach(c=>{[c.bp,c.fifth,...c.walks.flat()].forEach(x=>names.add(bassN(x)));c.set.forEach(x=>names.add(chN(x)))}));
+  if(isCad())for(let x=0;x<12;x++){names.add(bassN(x));names.add(chN(x))}
   const B={};await Promise.all([...names].map(async n=>{B[n]=await getBuf(sf,n)}));
   btn.textContent='■ Parar';P.on=true;
   const bossa=S.sty==='bossa',ballad=S.sty==='balada';
@@ -534,12 +675,12 @@ async function startPlay(){
           cc.set.forEach(x=>nt(chN(x),chF(x),tt,bd*(ballad?1.3:bossa?.45:.55),ballad?.22:.26,.08))});
       }
       beat++;next+=bd;
-      if(beat===4){beat=0;bar++;if(bar>=plan.length){bar=0;P.loopN++;if($('inc').checked&&P.bpm<S.bpm1){P.bpm=Math.min(S.bpm1,P.bpm+5);$('bpm').value=P.bpm;$('bpmv').textContent=P.bpm;saveB()}}}
+      if(beat===4){beat=0;bar++;if(bar>=plan.length){bar=0;P.loopN++;if(isCad()&&st.cyc){const f=KEYS[st.key][1]+1;st.key=KEYS.findIndex(k=>k[1]===(f>6?f-12:f));SD=songData(curSong());plan=mkPlan();P.q.push({t:next,key:1})}if($('inc').checked&&P.bpm<S.bpm1){P.bpm=Math.min(S.bpm1,P.bpm+5);$('bpm').value=P.bpm;$('bpmv').textContent=P.bpm;saveB()}}}
     }};
   P.timer=setInterval(sched,25);sched();
-  const vis=()=>{if(!P.on)return;while(P.q.length&&P.q[0].t<=ac.currentTime){const e=P.q.shift();document.querySelectorAll('#bars .bar').forEach(d=>d.classList.toggle('now',d.dataset.k===e.k));if(e.c){REVEAL=false;showChord(e.c)}if(e.rv){REVEAL=true;draw(LASTHL)}}P.raf=requestAnimationFrame(vis)};vis();
+  const vis=()=>{if(!P.on)return;while(P.q.length&&P.q[0].t<=ac.currentTime){const e=P.q.shift();if(e.key){drawKeys();renderTemas(true);save();continue}document.querySelectorAll('#bars .meas').forEach(d=>d.classList.toggle('now',d.dataset.k===e.k));if(e.c){REVEAL=false;showChord(e.c)}if(e.rv){REVEAL=true;draw(LASTHL)}}P.raf=requestAnimationFrame(vis)};vis();
 }
-function stopPlay(){P.on=false;REVEAL=false;clearInterval(P.timer);cancelAnimationFrame(P.raf);P.q=[];const b=$('tplay');if(b)b.textContent='▶ Tocar com metrônomo';document.querySelectorAll('#bars .bar.now').forEach(d=>d.classList.remove('now'))}
+function stopPlay(){P.on=false;REVEAL=false;clearInterval(P.timer);cancelAnimationFrame(P.raf);P.q=[];const b=$('tplay');if(b)b.textContent='▶ Tocar com metrônomo';document.querySelectorAll('#bars .meas.now').forEach(d=>d.classList.remove('now'))}
 const restart=f=>e=>{const b=e.target.closest('button');if(!b)return;const was=P.on;stopPlay();f(b);render();if(was)startPlay()};
 $('songs').onclick=e=>{const b=e.target.closest('button');if(b){stopPlay();st.song=+b.dataset.i;st.sec=-1;st.loop=-1;selTok=null;P.bpm=SONGS[st.song].bpm0;st.tbpm=P.bpm;render()}};
 $('lvl').onclick=restart(b=>{st.lvl=+b.dataset.v});
@@ -555,13 +696,17 @@ $('bminus').onclick=()=>{P.bpm=Math.max(30,P.bpm-5);$('bpm').value=P.bpm;$('bpmv
 $('bplus').onclick=()=>{P.bpm=Math.min(240,P.bpm+5);$('bpm').value=P.bpm;$('bpmv').textContent=P.bpm;saveB()};
 $('tplay').onclick=()=>{P.on?stopPlay():startPlay()};
 
-$('keys').onclick=e=>{const b=e.target.closest('button');if(b){st.key=+b.dataset.i;render()}};
-$('types').onclick=e=>{const b=e.target.closest('button');if(b){st.mode==='acordes'?st.ch=+b.dataset.i:st.sc=+b.dataset.i;render()}};
+$('keys').onclick=restart(b=>{st.key=+b.dataset.i});
+$('cads').onclick=restart(b=>{st.cad=+b.dataset.i;selTok=null});
+$('cyc').onchange=e=>{st.cyc=e.target.checked;save()};
+$('vars').onclick=e=>{const b=e.target.closest('button');if(b){st.va=+b.dataset.i;render()}};
+$('view').onclick=e=>{const b=e.target.closest('button');if(b){st.up=b.dataset.v;save();[...$('view').children].forEach(x=>x.setAttribute('aria-pressed',x===b));draw(LASTHL)}};
+$('types').onclick=e=>{const b=e.target.closest('button');if(b){if(st.mode==='acordes'){st.ch=+b.dataset.i;st.va=0}else st.sc=+b.dataset.i;render()}};
 $('mode').onclick=e=>{const b=e.target.closest('button');if(b){stopPlay();st.mode=b.dataset.v;location.hash=st.mode;render()}};
-$('size').onclick=e=>{const b=e.target.closest('button');if(b){st.size=b.dataset.v;render()}};
+$('size').onclick=restart(b=>{st.size=b.dataset.v;st.va=0});
 $('inv').onclick=e=>{const b=e.target.closest('button');if(b){st.inv=b.dataset.v;render()}};
 $('play').onclick=play;
-const fromHash=()=>{const h=location.hash.slice(1);if(h==='acordes'||h==='escalas'||h==='temas')st.mode=h};
+const fromHash=()=>{const h=location.hash.slice(1);if(h==='acordes'||h==='escalas'||h==='cadencias'||h==='temas')st.mode=h};
 window.addEventListener('hashchange',()=>{fromHash();render()});
 fromHash();render();
 }
