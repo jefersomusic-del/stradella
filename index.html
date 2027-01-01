@@ -74,7 +74,6 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
   <div class="opts">
     <div id="invBox"><p class="lbl">Nota no baixo</p><div class="seg" id="inv"><button data-v="1">Fund.</button><button data-v="3">3ª</button><button data-v="5">5ª</button><button data-v="7">7ª</button></div></div>
     <div><p class="lbl">Acordeão</p><div class="seg" id="size"><button data-v="80">80</button><button data-v="120">120</button></div></div>
-    <div><p class="lbl">Topo do painel</p><div class="seg" id="view"><button data-v="1">Queixo</button><button data-v="0">Chão</button></div></div>
   </div>
   <div id="temaBox" hidden>
     <div id="songBox"><p class="lbl">Tema</p><div class="row" id="songs"></div></div>
@@ -247,7 +246,7 @@ const STS=[
 ['Pentatônica menor + a ♭5, que vem do contrabaixo.','Use como passagem no baixo: C – E♭ – E – G (em Dó).'],
 ['Comece com trechos de 3 notas: C – C♯ – D.','Desça também, invertendo o zigue-zague.','Aplique entre acordes vizinhos: C – C♯ – Dm.']
 ];
-const st={mode:'acordes',size:'80',key:0,ch:3,sc:0,inv:'1',song:0,lvl:2,sec:-1,tbpm:0,harm:1,bmode:2,pat:4,hide:false,loop:-1,va:0,up:'1',cad:2,cyc:false};
+const st={mode:'acordes',size:'80',key:0,ch:3,sc:0,inv:'1',song:0,lvl:2,sec:-1,tbpm:0,harm:1,bmode:2,pat:4,hide:false,loop:-1,va:0,cad:2,cyc:false};
 try{Object.assign(st,JSON.parse(localStorage.getItem('strad')||'{}'))}catch(e){}
 const save=()=>{try{localStorage.setItem('strad',JSON.stringify(st))}catch(e){}};
 const $=id=>document.getElementById(id);
@@ -350,18 +349,18 @@ function esc(s){return String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';')
 let LASTHL=[],NEXT=[];
 function draw(hl){
   const rs=rows(),W=56,X0=46,Y0=46,H=44;
-  const w=X0+rs.length*W+10,[LO,HI]=LIM(),up=st.up==='1';
+  const w=X0+rs.length*W+10,[LO,HI]=LIM();
   let a=R()-4,b=R()+7;[...hl,...NEXT].forEach(p=>{a=Math.min(a,R()+p[1]);b=Math.max(b,R()+p[1])});
   if(a<LO){b=Math.min(HI,b+LO-a);a=LO}if(b>HI){a=Math.max(LO,a-(b-HI));b=HI}
   const n=b-a+1,ht=Y0+n*H+4;
-  $('legDir').textContent=up?'Para cima = queixo = sustenidos':'Para baixo = queixo = sustenidos';$('legNext').hidden=!isCad();
+  $('legDir').textContent='Para cima = queixo = sustenidos';$('legNext').hidden=!isCad();
   const svg=$('grid');svg.setAttribute('viewBox',`0 0 ${w} ${ht}`);
   LASTHL=hl;const hid=st.mode==='temas'&&st.hide&&!REVEAL;const map={},fm={};if(!hid)hl.forEach(a=>{const k=a[0]+a[1];(map[k]=map[k]||[]).push(a[2]);if(a[3]&&!fm[k])fm[k]=a[3]});
   let s='';
   rs.forEach((r,j)=>s+=`<text x="${X0+j*W+W/2}" y="22" text-anchor="middle" font-size="12" fill="var(--pMut)" font-family="Inter">${RL[r]}</text>`);
   const nx=new Set(hid?[]:NEXT.map(p=>p[0]+p[1]));
   for(let i=0;i<n;i++){
-    const o=(up?b-i:a+i)-R(),y=Y0+i*H+H/2;
+    const o=b-i-R(),y=Y0+i*H+H/2;
     if(o===0)s+=`<rect x="${X0-4}" y="${y-H/2+2}" width="${rs.length*W+8}" height="${H-4}" rx="10" fill="var(--band)"/>`;
     rs.forEach((r,j)=>{
       const cx=X0+j*W+W/2,k=r+o,on=map[k],bass=r==='cb'||r==='f';
@@ -377,7 +376,7 @@ function draw(hl){
     if(o===0)s+=`<text x="6" y="${y}" dominant-baseline="central" font-size="12" fill="var(--pMut)" font-family="Inter">tom</text>`;
   }
   const edge=(y,t)=>`<line x1="${X0}" x2="${X0+rs.length*W}" y1="${y}" y2="${y}" stroke="var(--pMut)" stroke-width="2"/><text x="6" y="${t}" font-size="11" fill="var(--pMut)" font-family="Inter">fim</text>`;
-  if(up?b===HI:a===LO)s+=edge(Y0-4,Y0);if(up?a===LO:b===HI)s+=edge(Y0+n*H+2,Y0+n*H);
+  if(b===HI)s+=edge(Y0-4,Y0);if(a===LO)s+=edge(Y0+n*H+2,Y0+n*H);
   svg.innerHTML=s;
 }
 
@@ -387,7 +386,6 @@ function render(){
   const tm=isPlay(),cad=isCad();SHIFT=0;NEXT=[];
   $('keyBox').hidden=st.mode==='temas';$('typeBox').hidden=tm;$('varBox').hidden=true;$('pathBox').hidden=!cad;
   ['songBox','harmBox','secBox','transBox'].forEach(i=>$(i).style.display=cad?'none':'');['cadBox','cycBox'].forEach(i=>$(i).style.display=cad?'':'none');
-  [...$('view').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===st.up));
   drawKeys();$('temaBox').hidden=!tm;$('bars').hidden=!tm;
   if(tm){$('invBox').style.display='none';[...$('mode').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===st.mode));[...$('size').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===st.size));renderTemas();save();return}
   TR=null;$('studyTitle').textContent='Como estudar';
@@ -700,7 +698,6 @@ $('keys').onclick=restart(b=>{st.key=+b.dataset.i});
 $('cads').onclick=restart(b=>{st.cad=+b.dataset.i;selTok=null});
 $('cyc').onchange=e=>{st.cyc=e.target.checked;save()};
 $('vars').onclick=e=>{const b=e.target.closest('button');if(b){st.va=+b.dataset.i;render()}};
-$('view').onclick=e=>{const b=e.target.closest('button');if(b){st.up=b.dataset.v;save();[...$('view').children].forEach(x=>x.setAttribute('aria-pressed',x===b));draw(LASTHL)}};
 $('types').onclick=e=>{const b=e.target.closest('button');if(b){if(st.mode==='acordes'){st.ch=+b.dataset.i;st.va=0}else st.sc=+b.dataset.i;render()}};
 $('mode').onclick=e=>{const b=e.target.closest('button');if(b){stopPlay();st.mode=b.dataset.v;location.hash=st.mode;render()}};
 $('size').onclick=restart(b=>{st.size=b.dataset.v;st.va=0});
