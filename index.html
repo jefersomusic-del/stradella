@@ -142,7 +142,8 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
   <div>
     <h2>Rotina de 15 minutos</h2>
     <div class="steps">
-      <div class="step"><b>3 min</b><div>Escala maior do tom da semana, com metrônomo, sem olhar.</div></div>
+      <div class="step"><b>1 min</b><div>Postura: costas retas e pés inteiros no chão; peso na perna esquerda, com o fole sem roçar no corpo; correia direita mais comprida que a esquerda; teclado embaixo do queixo.</div></div>
+      <div class="step"><b>2 min</b><div>Escala maior do tom da semana, com metrônomo, sem olhar.</div></div>
       <div class="step"><b>5 min</b><div>Um formato de acorde novo (7M, 6, m7…) no tom da semana.</div></div>
       <div class="step"><b>5 min</b><div>Aplicar num hino: trocar um acorde simples pelo novo formato.</div></div>
       <div class="step"><b>2 min</b><div>Uma passagem de baixo (escala ou cromática) entre dois acordes.</div></div>
@@ -155,7 +156,7 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
     <p>Tire a fundamental do acorde e veja que tríade sobra. C7M = C + (E G B) = baixo C + Mi menor. Cm7 = C + (E♭ G B♭) = baixo C + Mi♭ maior. O formato da mão é o mesmo em qualquer tom.</p>
     <p>Os baixos do Stradella ficam dentro de uma oitava só, por isso a escala "dá a volta" em vez de subir. No 80 baixos não existe a fileira de diminutos: o consultor mostra a melhor aproximação.</p>
     <p>Subir é ir em direção ao queixo: cada casa para cima é uma quinta (C → G → D). Descer é ir para o chão (C → F → B♭). Quando um acorde não cabe no fim do teclado, o painel mostra a mesma nota na outra ponta.</p>
-    <p class="tip" style="font-size:13px">Formações completas e cadências estudadas a partir do <i>Caderno de Técnica de Acordeão: Nível Elementar</i>, de Gorka Hermosa.</p>
+    <p class="tip" style="font-size:13px">Formações completas e cadências estudadas a partir do <i>Caderno de Técnica de Acordeão: Nível Elementar</i>, de Gorka Hermosa. Cuidados de postura: <a href="https://accordionchords.com/tutorials/how-to-hold-the-accordion" style="color:inherit">AccordionChords</a>, de Elena Stenkina.</p>
   </div>
 </section>
 
@@ -411,18 +412,21 @@ function render(){
     const fg=figured(st.ch,st.inv);
     $('tip').textContent=shape(C,st.va).tip+(fg?' Na cifra barroca: '+fg+'.':'')+edgeTip();
     draw(withF([cur[0]],cur.slice(1)));
-    $('study').innerHTML=STC[st.ch].map(t=>`<li>${esc(t)}</li>`).join('');
+    $('study').innerHTML=[HAND,...STC[st.ch],...(wide(cur)?['Este acorde abre a mão. '+STRAP]:[])].map(t=>`<li>${esc(t)}</li>`).join('');
   }else{
     const S=SC[st.sc];cur=scalePos();
     $('name').textContent=root+' '+S.l.toLowerCase();
     $('notes').textContent=S.s.map(s=>S.chrom?pretty(nm(kf+IV5[s],sharp())):spell(kf,s,S.l==='Nordestina'?{6:6}:null)).join('  ');
     $('tip').textContent=S.tip+' Número branco = ordem, amarelo = dedo sugerido.'+edgeTip();
     draw(withF(cur,[]));
-    $('study').innerHTML=STS[st.sc].map(t=>`<li>${esc(t)}</li>`).join('');
+    $('study').innerHTML=[HAND,...STS[st.sc]].map(t=>`<li>${esc(t)}</li>`).join('');
   }
   save();
 }
 
+const HAND='Mão esquerda: dedos dobrados, só a ponta no botão; polegar apoiado na grade; pulso reto. Se dois botões soam juntos, dobre mais os dedos.';
+const STRAP='Se a mão não alcança, confira a correia dos baixos: apertada demais, ela prende a mão; frouxa demais, a mão se afasta dos botões.';
+const wide=pos=>{const o=pos.map(p=>p[1]);return Math.max(...o)-Math.min(...o)>=4};
 const edgeTip=()=>CUT&&st.mode==='acordes'?' Atenção: no '+st.size+' baixos um botão deste acorde passa do fim do teclado. Complete com a mão direita.':SHIFT?' No '+st.size+' baixos o teclado acaba antes: toque na outra ponta, onde o painel mostra.':'';
 
 let ac;
@@ -578,14 +582,15 @@ function showChord(t){
   document.querySelectorAll('#bars .ch').forEach(e=>e.classList.toggle('sel',e._t===t));
 }
 function pathText(){
-  const all=SD.flatMap(s=>s.bars.flat()),out=[];
+  const all=SD.flatMap(s=>s.bars.flat()),out=[];let big=all.some(t=>wide(chordOf(t).pos));
   all.forEach((x,i)=>{const y=all[i+1];if(!y||x.s===y.s)return;const a=chordOf(x),b=chordOf(y),d=(b.f+b.b[1])-(a.f+a.b[1]);
-    const n=Math.abs(d),row=a.b[0]===b.b[0]?'':b.b[0]==='cb'?', no contrabaixo':', na fileira da fundamental';
+    const n=Math.abs(d);if(n>=2)big=true;const row=a.b[0]===b.b[0]?'':b.b[0]==='cb'?', no contrabaixo':', na fileira da fundamental';
     out.push(`${prettyC(x.s)} → ${prettyC(y.s)}: o baixo ${d===0?'fica na mesma altura':(d>0?'sobe ':'desce ')+n+(n>1?' casas':' casa')}${row}.`)});
+  if(big)out.push('Aqui a mão abre ou salta. '+STRAP);
   return out;
 }
 function renderTemas(keep){
-  const S=curSong();if(!keep)SD=songData(S);
+  const S=curSong(),PAIN='Antes de subir o andamento, confira: pulso reto e ombro solto. Se doer, pare e ajuste a postura ou a correia antes de continuar.';if(!keep)SD=songData(S);
   $('cads').innerHTML=CADS.map((c,i)=>`<button class="chip" data-i="${i}" aria-pressed="${i===st.cad}">${esc(c.t)}</button>`).join('');
   $('cyc').checked=!!st.cyc;
   $('songs').innerHTML=SONGS.map((s,i)=>`<button class="chip" data-i="${i}" aria-pressed="${i===st.song}">${i+1}. ${esc(s.t)}</button>`).join('');
@@ -619,11 +624,12 @@ function renderTemas(keep){
     'Baixo Caminhante: siga os números brancos 1-2-3-4 (ordem) e os amarelos (dedo). O último é sempre a nota cromática que chega no próximo acorde. Troque a Linha (Arpejo, Escala, Enclosure, Descendo) ou deixe em Alternar.',
     'Treino de transições: escolha um salto difícil, ele repete em loop de 2 compassos. Depois ligue "Esconder botões": o painel só mostra a resposta no último tempo de cada acorde.',
     'Harmonia Jazz + voicing Rico: 9ªs, 13ªs, Am6, clichês de linha (Am – Am/G – F♯m7(♭5)) e substitutos de trítono.',
+    PAIN,
     `Ligue "+5 bpm a cada volta" e suba até ${S.bpm1} bpm. Só acelere quando o caminhante estiver limpo.`,
     S.tip].map(t=>`<li>${esc(t)}</li>`).join('');
   if(isCad()){
     $('path').innerHTML=pathText().map(t=>`<li>${esc(t)}</li>`).join('');
-    $('study').innerHTML=[S.tip,'Sem som: toque a sequência olhando o painel. O contorno amarelo é o próximo acorde.',`Com metrônomo a ${S.bpm0} bpm, baixo em Fundamental, até sair 3 vezes seguidas sem erro.`,'Ligue "Esconder botões" e repita. Errou 3 vezes seguidas, volte a olhar.','Ligue "Mudar de tom a cada volta": o site anda pelo ciclo C → G → D e o desenho da mão é quase sempre o mesmo.','Troque para Rico e compare a cor. Depois use a cadência no fim de um hino.'].map(t=>`<li>${esc(t)}</li>`).join('');
+    $('study').innerHTML=[S.tip,'Sem som: toque a sequência olhando o painel. O contorno amarelo é o próximo acorde.',`Com metrônomo a ${S.bpm0} bpm, baixo em Fundamental, até sair 3 vezes seguidas sem erro.`,PAIN,'Ligue "Esconder botões" e repita. Errou 3 vezes seguidas, volte a olhar.','Ligue "Mudar de tom a cada volta": o site anda pelo ciclo C → G → D e o desenho da mão é quase sempre o mesmo.','Troque para Rico e compare a cor. Depois use a cadência no fim de um hino.'].map(t=>`<li>${esc(t)}</li>`).join('');
   }
   $('studyTitle').textContent='Roteiro de estudo';
   $('bpm').value=P.bpm;$('bpmv').textContent=P.bpm;
